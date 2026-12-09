@@ -125,6 +125,20 @@ html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!im
 .primary{background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 68%,#27384a));color:#101925;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 18%,transparent)}
 .action:hover,.action.liked{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
 .toast{background:var(--accent2);color:#f2f4f7}
+
+:root[data-azi-theme="light"]{--bg:#f3f5f7;--panel:#fff;--text:#202b38;--muted:#667585;--line:#dce3e9;--soft:#eaf0f4;--accent:#536b83;--accent2:#d7e0e8;--danger:#b85c68;--shadow:0 12px 34px #1d30401a;color-scheme:light}
+:root[data-azi-theme="light"] body{background:var(--bg)!important;color:var(--text)!important}
+:root[data-azi-theme="light"] .top{background:#ffffffed!important;border-bottom:1px solid var(--line)!important;box-shadow:0 8px 24px #26354712!important}
+:root[data-azi-theme="light"] .panel,:root[data-azi-theme="light"] .post,:root[data-azi-theme="light"] .composer,:root[data-azi-theme="light"] .report-card{background:var(--panel)!important;border-color:var(--line)!important;box-shadow:var(--shadow)!important;color:var(--text)!important}
+:root[data-azi-theme="light"] .search,:root[data-azi-theme="light"] .iconbtn,:root[data-azi-theme="light"] .subbtn,:root[data-azi-theme="light"] .follow-btn,:root[data-azi-theme="light"] .message-btn,:root[data-azi-theme="light"] .commentbox input,:root[data-azi-theme="light"] .authbox input,:root[data-azi-theme="light"] .report-card select,:root[data-azi-theme="light"] .report-card textarea{background:var(--soft)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-azi-theme="light"] .nav,:root[data-azi-theme="light"] .section-title,:root[data-azi-theme="light"] .muted,:root[data-azi-theme="light"] .status,:root[data-azi-theme="light"] .account-pill,:root[data-azi-theme="light"] .foot{color:var(--muted)!important}
+:root[data-azi-theme="light"] .nav:hover,:root[data-azi-theme="light"] .nav.active{background:#e8eef3!important;color:var(--text)!important}
+:root[data-azi-theme="light"] .brand,:root[data-azi-theme="light"] .posttext,:root[data-azi-theme="light"] .comment,:root[data-azi-theme="light"] .empty{color:var(--text)!important}
+:root[data-azi-theme="light"] #entryGate{background:radial-gradient(ellipse at 15% 0%,#dce6ee,transparent 48%),var(--bg)!important}
+:root[data-azi-theme="light"] #entryCard{background:#fff!important;border-color:var(--line)!important;color:var(--text)!important}
+:root[data-azi-theme="light"] .primary{background:#536b83!important;color:#fff!important;box-shadow:none!important}
+:root[data-azi-theme="light"] .toast{background:#34485d!important;color:#fff!important}
+
 </style>
 </head>
 <body>
@@ -568,7 +582,22 @@ function applyAccent(accent,accent2){document.body.style.setProperty('--accent',
 $('themePickerToggle').onclick=()=>{const options=$('themePickerOptions');options.hidden=!options.hidden};
 document.querySelectorAll('.theme-swatch').forEach(button=>button.onclick=()=>{applyAccent(button.dataset.accent,button.dataset.accent2);localStorage.setItem('azi_accent',button.dataset.accent);localStorage.setItem('azi_accent2',button.dataset.accent2);$('themePickerOptions').hidden=true});
 const savedAccent=localStorage.getItem('azi_accent'),savedAccent2=localStorage.getItem('azi_accent2');if(savedAccent&&savedAccent2)applyAccent(savedAccent,savedAccent2);
-$('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('azi_dark',document.body.classList.contains('dark'))};if(localStorage.getItem('azi_dark')==='true')document.body.classList.add('dark');
+const themeButton=$('theme');
+function setAziTheme(isDark,persist=true){
+ document.documentElement.dataset.aziTheme=isDark?'dark':'light';
+ document.body.classList.toggle('dark',Boolean(isDark));
+ if(themeButton){
+  themeButton.setAttribute('aria-pressed',String(Boolean(isDark)));
+  themeButton.setAttribute('title',isDark?'Switch to light mode':'Switch to dark mode');
+  themeButton.setAttribute('aria-label',isDark?'Switch to light mode':'Switch to dark mode');
+  themeButton.textContent=isDark?'☀':'☾';
+ }
+ if(persist){try{localStorage.setItem('azi_dark',isDark?'true':'false')}catch(error){console.warn('AZi theme preference could not be saved:',error)}}
+}
+let savedDark=false;
+try{savedDark=localStorage.getItem('azi_dark')==='true'}catch(error){console.warn('AZi theme preference could not be read:',error)}
+setAziTheme(savedDark,false);
+if(themeButton)themeButton.addEventListener('click',()=>setAziTheme(!document.body.classList.contains('dark')));
 
 async function start(){
  registerPushWorker().then(()=>refreshPushStatus()).catch(error=>console.warn('AZi service worker:',error));
