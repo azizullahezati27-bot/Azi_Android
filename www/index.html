@@ -144,7 +144,7 @@ html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!im
 <div class="nav" data-filter="contacts"><b>♙</b> Contacts</div>
 <div class="nav" data-filter="friends"><b>♧</b> Friends</div>
 <div class="nav" data-filter="notifications"><b>◉</b> Notifications <span id="notificationBadge" class="notification-badge hidden">0</span></div>
-<a class="nav" href="https://azizullahezati27-bot.github.io/Azi/messenger/" style="text-decoration:none"><b>✉</b> AZi Messenger</a>
+<a class="nav" href="./messenger/" style="text-decoration:none"><b>✉</b> AZi Messenger</a>
 <div class="nav" data-filter="profile"><b>◎</b> Personal page</div>
 <div class="nav" data-filter="share"><b>↗</b> Share AZi</div>
 <div class="section-title">Account</div><div class="nav" id="editProfile" style="display:none"><b>✎</b> Edit profile</div><div class="nav" id="signOut" style="display:none"><b>⇥</b> Sign out</div>
@@ -195,7 +195,7 @@ const $=id=>document.getElementById(id);
 let guestMode=false;let user=null,profile=null,posts=[],photoFile=null,filter='all',authMode='login',busy=false,followingIds=new Set(),activeChatId=null,messageRows=[],messageChannel=null,notificationChannel=null,notifications=[],voiceRecorder=null,voiceChunks=[],activeCall=null,activeRoom=null,callChannel=null,callInboxChannel=null,callMicOn=true,callCameraOn=true,callConnecting=false;
 let ringtoneTimer=null,ringtoneContext=null,callPollTimer=null,callPollBusy=false,callReconnectAt=0;
 window.addEventListener('offline',()=>{if(activeCall)$('callState').textContent='Internet connection lost. The call will reconnect when the network returns.'});
-window.addEventListener('online',()=>{if(activeCall)$('callState').textContent='Connection restored. LiveKit is recovering the call…'});
+window.addEventListener('online',()=>{if(activeCall)$('callState').textContent='Connection restored. WebRTC is restoring the call…'});
 let saved=new Set(JSON.parse(localStorage.getItem('azi_saved')||'[]'));
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',3200)}
 function stopRingtone(){if(ringtoneTimer){clearInterval(ringtoneTimer);ringtoneTimer=null}if(ringtoneContext&&ringtoneContext.state==='running')ringtoneContext.suspend().catch(()=>{})}
@@ -482,77 +482,15 @@ $('messageFile').onchange=async e=>{const file=e.target.files?.[0];if(file)await
 $('recordVoice').onclick=async()=>{if(!user||!activeChatId){toast('Open a conversation first');return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Audio recording is not supported in this browser');return}if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();$('recordVoice').textContent='🎙 ضبط صدا';$('recordVoice').disabled=true;return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const candidates=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'];const chosen=candidates.find(t=>MediaRecorder.isTypeSupported(t));voiceChunks=[];voiceRecorder=new MediaRecorder(stream,chosen?{mimeType:chosen}:undefined);voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};voiceRecorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const type=(voiceRecorder?.mimeType||'audio/webm').split(';')[0];const blob=new Blob(voiceChunks,{type});if(blob.size)await sendChatMedia(new File([blob],'voice-message.'+({ 'audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a'}[type]||'webm'),{type}));voiceRecorder=null;voiceChunks=[];$('recordVoice').disabled=false};voiceRecorder.start();$('recordVoice').textContent='■ توقف و ارسال';toast('ضبط صدا آغاز شد؛ برای پایان، دکمه را دوباره بزنید')}catch(e){toast('دسترسی به میکروفون ممکن نشد: '+e.message)}};
 $('sendMessage').onclick=sendPrivateMessage;$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendPrivateMessage()}});
 
-async function getLiveKitClient(){return await import('https://esm.sh/livekit-client@2.26.2')}
-function normalizeLiveKitServerUrl(value){const raw=String(value||'').trim();if(!raw)throw new Error('LiveKit server URL is missing. Check LIVEKIT_URL in Supabase Secrets.');let candidate=/^https?:\/\//i.test(raw)?raw.replace(/^http:/i,'ws:').replace(/^https:/i,'wss:'):(/^(wss?|https?):\/\//i.test(raw)?raw:'wss://'+raw);let parsed;try{parsed=new URL(candidate)}catch{throw new Error('آدرس سرور LiveKit معتبر نیست؛ LIVEKIT_URL باید دامنهٔ سرور با پیشوند wss:// باشد.')}if(!['ws:','wss:'].includes(parsed.protocol)||!parsed.hostname)throw new Error('آدرس LiveKit باید با wss:// یا ws:// آغاز شود و نام میزبان معتبر داشته باشد.');return parsed.toString().replace(/\/$/,'')}
-function setCallOverlay(show){$('callOverlay').classList.toggle('hidden',!show)}
-function showIncomingCall(call){if(activeCall&&activeCall.id!==call.id)return;activeCall=call;$('callTitle').textContent=call.call_type==='video'?'Incoming video call':'Incoming audio call';$('callState').textContent='Someone is calling you';$('incomingCallActions').classList.remove('hidden');$('activeCallActions').classList.add('hidden');$('localCallVideo').style.display='none';$('remoteCallMedia').innerHTML='<span style="color:#fff">تماس ورودی از کاربر AZi</span>';setCallOverlay(true);startRingtone();watchCall(call.id)}
-async function watchCall(id){if(callChannel){db.removeChannel(callChannel);callChannel=null}callChannel=db.channel('azi-call-row-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'azi_app_calls',filter:'id=eq.'+id},payload=>{if(!activeCall||activeCall.id!==id)return;activeCall=payload.new;if(['rejected','cancelled','ended','missed'].includes(activeCall.status)){finishCall(false,activeCall.status==='rejected'?'Call was rejected':'Call ended');return}if(activeCall.status==='accepted'){stopRingtone();$('callState').textContent='طرف مقابل تماس را پذیرفت؛ در حال اتصال رسانه…';if(activeCall.caller_id===user?.id&&!activeRoom&&!callConnecting)joinLiveCall(activeCall)}}).subscribe()}
-async function joinLiveCall(call){if(callConnecting||!call)return;callConnecting=true;callReconnectAt=Date.now();let callStage='token';try{$('callState').textContent='Creating a secure connection…';const {data,error}=await db.functions.invoke('azi-app-call-token',{body:{callId:call.id}});if(error)throw error;if(!data?.token||!data?.serverUrl)throw new Error(data?.error||'توکن تماس دریافت نشد');callStage='sdk';const LK=await getLiveKitClient();callStage='websocket';const room=new LK.Room({adaptiveStream:false,dynacast:false});activeRoom=room;room.on(LK.RoomEvent.ConnectionStateChanged,(state)=>{$('callState').textContent='وضعیت اتصال LiveKit: '+state});room.on(LK.RoomEvent.Reconnecting,()=>{$('callState').textContent='شبکه ناپایدار است؛ در حال بازسازی اتصال WebRTC…'});room.on(LK.RoomEvent.SignalReconnecting,()=>{$('callState').textContent='ارتباط WebSocket قطع شد؛ تلاش مجدد برای اتصال امن…'});room.on(LK.RoomEvent.Reconnected,()=>{$('callState').textContent='اتصال WebRTC دوباره برقرار شد؛ رسانه در حال بازیابی است…'});room.on(LK.RoomEvent.ConnectionQualityChanged,(quality,participant)=>{if(participant?.identity===user?.id){const labels={excellent:'عالی',good:'خوب',poor:'ضعیف',lost:'قطع',unknown:'نامشخص'};$('callState').textContent='کیفیت شبکه شما: '+(labels[quality]||quality)}});room.on(LK.RoomEvent.ParticipantConnected,(participant)=>{$('callState').textContent='طرف مقابل به اتاق تماس وصل شد: '+(participant?.identity||'User')});room.on(LK.RoomEvent.ParticipantDisconnected,(participant)=>{$('callState').textContent='اتصال طرف مقابل قطع شد: '+(participant?.identity||'User')});room.on(LK.RoomEvent.TrackSubscribed,(track,publication,participant)=>{const el=track.attach();el.autoplay=true;if(track.kind==='video'){el.playsInline=true;el.muted=true;el.style.display='block';el.style.width='100%';el.style.maxHeight='320px';el.style.minHeight='180px';el.style.objectFit='contain';el.style.borderRadius='12px'}else{el.muted=false;el.volume=1;el.controls=true;el.setAttribute('playsinline','');el.style.display='block';el.style.width='min(100%,320px)';el.style.height='40px';el.style.opacity='1';el.style.position='relative';el.style.pointerEvents='auto'}$('remoteCallMedia').appendChild(el);el.play?.().catch(()=>{$('callState').textContent='برای شنیدن صدا، دکمهٔ پخش نوار صوتی یا «فعال‌سازی صدا و تصویر» را بزنید'});$('callState').textContent='رسانه دریافت شد: '+(track.kind==='video'?'تصویر':'صدای زنده')+' از '+(participant?.identity||'طرف مقابل')});room.on(LK.RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(el=>el.remove())});room.on(LK.RoomEvent.TrackSubscriptionFailed,(sid)=>{$('callState').textContent='اشتراک رسانه ناموفق شد: '+sid});room.on(LK.RoomEvent.AudioPlaybackStatusChanged,()=>{if(!room.canPlaybackAudio)$('callState').textContent='پخش صدا مسدود است؛ دکمه فعال‌سازی را بزنید'});room.on(LK.RoomEvent.VideoPlaybackStatusChanged,()=>{if(!room.canPlaybackVideo)$('callState').textContent='پخش تصویر مسدود است؛ دکمه فعال‌سازی را بزنید'});room.on(LK.RoomEvent.MediaDevicesError,(e)=>{$('callState').textContent='خطای میکروفون/کمره: '+(e?.message||'اجازه دستگاه را بررسی کنید')});room.on(LK.RoomEvent.LocalTrackPublished,(publication)=>{$('callState').textContent='ارسال '+(publication.kind==='video'?'تصویر':'صدا')+' فعال شد'});room.on(LK.RoomEvent.TrackPublished,(publication,participant)=>{$('callState').textContent='طرف مقابل رسانه فرستاد: '+publication.kind});room.on(LK.RoomEvent.Disconnected,()=>{if(activeRoom!==room)return;activeRoom=null;$('callState').textContent='رسانهٔ تماس قطع شد؛ تماس فعال می‌ماند و اتصال دوباره تلاش می‌شود…';$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.remove('hidden')}); $('callState').textContent='توکن دریافت شد؛ در حال اتصال به اتاق LiveKit…';let connectTimer;try{const liveKitServerUrl=normalizeLiveKitServerUrl(data.serverUrl);await Promise.race([room.connect(liveKitServerUrl,data.token,{autoSubscribe:true,maxRetries:2,websocketTimeout:30000,peerConnectionTimeout:30000,rtcConfig:{iceTransportPolicy:'all',iceCandidatePoolSize:4}}),new Promise((_,reject)=>{connectTimer=setTimeout(()=>reject(new Error('پس از ۴۵ ثانیه اتصال برقرار نشد؛ WebSocket یا مسیر TURN شبکه را بررسی کنید.')),45000)})])}finally{clearTimeout(connectTimer)}callStage='media-permissions';if(!room.canPlaybackAudio)await room.startAudio().catch(()=>{});const localTracks=await LK.createLocalTracks({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:call.call_type==='video'?{facingMode:'user',frameRate:24,resolution:{width:1280,height:720}}:false});callStage='publish-media';
-if(!localTracks.length)throw new Error('The browser did not create any media tracks.');
-const cameraTrack=localTracks.find(t=>t.kind==='video');
-const microphoneTrack=localTracks.find(t=>t.kind==='audio');
-if(!microphoneTrack)throw new Error('The browser could not create a microphone track.');
-if(call.call_type==='video'&&!cameraTrack)throw new Error('The browser could not create a camera video track.');
-for(const track of localTracks){await room.localParticipant.publishTrack(track);}
-callMicOn=true;callCameraOn=call.call_type==='video';
-if(cameraTrack){
- const localVideo=$('localCallVideo');
- localVideo.pause();localVideo.srcObject=null;
- localVideo.style.display='block';localVideo.autoplay=true;localVideo.muted=true;localVideo.defaultMuted=true;localVideo.playsInline=true;localVideo.setAttribute('playsinline','');localVideo.style.width='100%';localVideo.style.height='auto';localVideo.style.maxHeight='320px';localVideo.style.minHeight='180px';localVideo.style.objectFit='cover';localVideo.style.borderRadius='12px';
- cameraTrack.attach(localVideo);
- await localVideo.play();
- if(!localVideo.videoWidth||!localVideo.videoHeight)throw new Error('The camera track was created, but no video frames reached the page.');
-}
-$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.remove('hidden');$('toggleCallCamera').style.display=call.call_type==='video'?'inline-flex':'none';$('callState').textContent=call.call_type==='video'?'دوربین و میکروفون شما فعال و منتشر شد؛ در انتظار رسانهٔ طرف مقابل…':'میکروفون شما فعال و منتشر شد؛ در انتظار صدای طرف مقابل…';}catch(e){console.error('AZi LiveKit call error:',{stage:callStage,error:e});const msg=e?.message||String(e);if(activeRoom){const failedRoom=activeRoom;activeRoom=null;try{await failedRoom.disconnect()}catch(cleanupError){console.warn('AZi room cleanup failed:',cleanupError)}}const stageNames={token:'دریافت توکن',sdk:'بارگذاری کتابخانه تماس',websocket:'اتصال WebSocket و مسیر رسانه', 'media-permissions':'دسترسی میکروفون/کمره','publish-media':'ارسال رسانه'};$('callState').textContent='مرحله ناموفق: '+(stageNames[callStage]||callStage)+' — '+msg;toast('اتصال کامل نشد؛ جزئیات در صفحه تماس باقی ماند');$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.remove('hidden');$('toggleCallCamera').style.display=call.call_type==='video'?'inline-flex':'none'}finally{callConnecting=false}}
-async function startCall(type){if(!user||!activeChatId){toast('Open the conversation with the selected user first');return}if(activeCall){toast('You already have an active call');return}try{const {data:row,error}=await db.from('azi_app_calls').insert({caller_id:user.id,callee_id:activeChatId,call_type:type,status:'ringing'}).select('*').single();if(error)throw error;activeCall=row;$('callTitle').textContent=type==='video'?'تماس تصویری':'تماس صوتی';$('callState').textContent='در انتظار پاسخ کاربر…';$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.add('hidden');$('toggleCallCamera').style.display=type==='video'?'inline-flex':'none';$('localCallVideo').style.display='none';$('remoteCallMedia').innerHTML='<span style="color:#fff">در انتظار پاسخ طرف مقابل…</span>';setCallOverlay(true);startRingtone('outgoing');await watchCall(row.id)}catch(e){stopRingtone();toast(e.message||'شروع تماس ناموفق بود')}}
-async function finishCall(updateRemote=true,message='Call ended'){stopRingtone();const call=activeCall;activeCall=null;if(updateRemote&&call&&user){let latest=call;try{const {data}=await db.from('azi_app_calls').select('status,caller_id,callee_id').eq('id',call.id).maybeSingle();if(data)latest={...call,...data}}catch(e){}const next=latest.status==='ringing'?(latest.caller_id===user.id?'cancelled':'rejected'):'ended';await db.from('azi_app_calls').update({status:next,ended_at:new Date().toISOString()}).eq('id',call.id).in('status',['ringing','accepted'])}if(activeRoom){const room=activeRoom;activeRoom=null;try{await room.disconnect()}catch(e){}}if(callChannel){db.removeChannel(callChannel);callChannel=null}$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.add('hidden');$('localCallVideo').srcObject=null;$('localCallVideo').style.display='none';$('remoteCallMedia').innerHTML='';setCallOverlay(false);if(message)toast(message)}
-$('startAudioCall').onclick=()=>startCall('audio');$('startVideoCall').onclick=()=>startCall('video');$('acceptCall').onclick=async()=>{stopRingtone();if(!activeCall||!user)return;const {data,error}=await db.from('azi_app_calls').update({status:'accepted',accepted_at:new Date().toISOString()}).eq('id',activeCall.id).eq('callee_id',user.id).select('*').single();if(error){toast(error.message);return}activeCall=data;$('callState').textContent='در حال پیوستن به تماس…';await joinLiveCall(data)};$('rejectCall').onclick=()=>finishCall(true,'Call was rejected');$('endCall').onclick=()=>finishCall(true,'Call ended');
-$('enableCallAudio').onclick=async()=>{if(!activeRoom)return;try{await activeRoom.startAudio();await activeRoom.startVideo().catch(()=>{});const media=$('remoteCallMedia').querySelectorAll('audio,video');for(const el of media){if(el.tagName==='AUDIO'){el.muted=false;el.volume=1}await el.play().catch(()=>{})}$('callState').textContent='پخش رسانه فعال شد؛ اگر رسانه نمی‌آید، بررسی مجوز دستگاه لازم است'}catch(e){toast('فعال‌سازی رسانه ناموفق بود: '+(e.message||e))}};
-$('toggleCallMic').onclick=async()=>{if(!activeRoom)return;callMicOn=!callMicOn;await activeRoom.localParticipant.setMicrophoneEnabled(callMicOn);$('toggleCallMic').textContent=callMicOn?'Mute microphone':'Unmute microphone'};
-$('toggleCallCamera').onclick=async()=>{if(!activeRoom)return;callCameraOn=!callCameraOn;await activeRoom.localParticipant.setCameraEnabled(callCameraOn);$('toggleCallCamera').textContent=callCameraOn?'Turn camera off':'Turn camera on'};
-async function syncCallInboxAndState(){
- if(!user||!db||callPollBusy)return;
- callPollBusy=true;
- try{
-  if(activeCall){
-   const {data,error}=await db.from('azi_app_calls').select('*').eq('id',activeCall.id).maybeSingle();
-   if(error)throw error;
-   if(!data){await finishCall(false,'This call is no longer available');return}
-   activeCall=data;
-   if(data.status==='ringing'&&Date.now()-new Date(data.created_at).getTime()>60000){
-    await db.from('azi_app_calls').update({status:'missed',ended_at:new Date().toISOString()}).eq('id',data.id).eq('status','ringing');
-    await finishCall(false,'Call was unanswered');return;
-   }
-   if(['rejected','cancelled','ended','missed'].includes(data.status)){
-    await finishCall(false,data.status==='rejected'?'Call was rejected':'Call ended');return;
-   }
-   if(data.status==='accepted'){
-    stopRingtone();
-    if(!activeRoom&&!callConnecting&&Date.now()-callReconnectAt>8000)await joinLiveCall(data);
-   }
-  }else{
-   const cutoff=new Date(Date.now()-60000).toISOString();
-   const {data,error}=await db.from('azi_app_calls').select('*').eq('callee_id',user.id).eq('status','ringing').gte('created_at',cutoff).order('created_at',{ascending:false}).limit(1).maybeSingle();
-   if(error)throw error;
-   if(data&&!activeCall)showIncomingCall(data);
-  }
- }catch(e){console.warn('AZi call signaling sync:',e?.message||e)}
- finally{callPollBusy=false}
-}
-function setupCallInbox(){
- if(callInboxChannel){db.removeChannel(callInboxChannel);callInboxChannel=null}
- if(callPollTimer){clearInterval(callPollTimer);callPollTimer=null}
- if(!user)return;
- callInboxChannel=db.channel('azi-call-inbox-'+user.id)
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'azi_app_calls',filter:'callee_id=eq.'+user.id},payload=>{if(payload.new?.status==='ringing'&&!activeCall)showIncomingCall(payload.new)})
-  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'azi_app_calls',filter:'callee_id=eq.'+user.id},payload=>{if(activeCall?.id===payload.new?.id&&['rejected','cancelled','ended','missed'].includes(payload.new.status))finishCall(false,payload.new.status==='rejected'?'Call was rejected':'Call ended')})
-  .subscribe();
- syncCallInboxAndState();
- callPollTimer=setInterval(syncCallInboxAndState,2500);
-}
+function setCallOverlay(show){$('callOverlay').classList.toggle('hidden',!show);}
+function showIncomingCall(call){window.AZI_PLATFORM_CALLS?.onIncoming(call);}
+function setupCallInbox(){window.AZI_PLATFORM_CALLS?.setup();}
+function startCall(type){window.AZI_PLATFORM_CALLS?.start(type);}
+function finishCall(updateRemote=true,message='Call ended'){window.AZI_PLATFORM_CALLS?.finish(updateRemote,message);}
 function setupMessageRealtime(){
  if(messageChannel){db.removeChannel(messageChannel);messageChannel=null}
  if(!user){
+  window.AZI_PLATFORM_CALLS?.stop();
   if(notificationChannel){db.removeChannel(notificationChannel);notificationChannel=null}
   if(callInboxChannel){db.removeChannel(callInboxChannel);callInboxChannel=null}
   if(callPollTimer){clearInterval(callPollTimer);callPollTimer=null}
@@ -621,7 +559,7 @@ function closeReport(){$('reportDialog').classList.remove('open');reportTargetId
 $('cancelReport').onclick=closeReport;
 $('reportDialog').addEventListener('click',e=>{if(e.target===$('reportDialog'))closeReport()});
 $('submitReport').onclick=async()=>{if(!user||!reportTargetId){toast('Sign in to report content');return}const btn=$('submitReport');btn.disabled=true;btn.textContent='Submitting…';try{const {data,error}=await db.rpc('azi_submit_content_report',{p_target_type:'post',p_target_id:reportTargetId,p_reason:$('reportReason').value,p_details:$('reportDetails').value.trim()||null});if(error)throw error;closeReport();toast('Report submitted privately. Thank you.')}catch(e){toast(e.message||'Could not submit report')}finally{btn.disabled=false;btn.textContent='Submit report'}};
-$('messengerQuickLink').onclick=()=>{window.location.assign('https://azizullahezati27-bot.github.io/Azi/messenger/');};
+$('messengerQuickLink').onclick=()=>{window.location.assign('./messenger/');};
 $('search').addEventListener('input',render);$('menuToggle').onclick=()=>document.querySelector('.left').classList.toggle('menu-open');$('markNotificationsRead').onclick=markNotificationsRead;$('enablePushNotifications').onclick=enablePushNotifications;
 document.querySelectorAll('.nav[data-filter]').forEach(n=>n.onclick=(event)=>{event?.preventDefault?.();filter=n.dataset.filter;document.querySelectorAll('.nav[data-filter]').forEach(x=>x.classList.toggle('active',x===n));if(filter==='messages'){activeChatId=null;$('startAudioCall').disabled=true;$('startVideoCall').disabled=true;loadMessages()}if(filter==='contacts'||filter==='friends')loadContacts();if(filter==='notifications')loadNotifications();if(filter==='share'){ $('shareAziButton').onclick=shareAzi; $('copyAziButton').onclick=copyAzi; }render();document.querySelector('.left').classList.remove('menu-open')});$('contactsQuickButton').onclick=()=>{filter='contacts';document.querySelectorAll('.nav[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='contacts'));loadContacts();render()};$('contactsSearch').addEventListener('input',renderContacts);
 function shareAzi(){const url='https://azizullahezati27-bot.github.io/Azi/';if(navigator.share){navigator.share({title:'AZi',text:'Discover AZi',url}).catch(()=>{})}else copyAzi()}
@@ -643,5 +581,6 @@ async function start(){
 start();
 })();
 </script>
+<script src="./calls.js"></script>
 <!-- AZi Pages redeploy trigger -->
 </body></html>
