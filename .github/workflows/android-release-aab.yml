@@ -119,10 +119,6 @@ jobs:
               s = s[:end] + "\n            signingConfig signingConfigs.release" + s[end:]
           p.write_text(s)
           PY
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.AZI_ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.AZI_ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.AZI_ANDROID_KEY_PASSWORD }}
 
       - name: Build signed Android App Bundle
         run: |
