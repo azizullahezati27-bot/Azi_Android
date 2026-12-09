@@ -37,7 +37,7 @@ jobs:
           java-version: "21"
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: Validate AZi web bundle
         run: |
@@ -121,6 +121,10 @@ jobs:
           PY
 
       - name: Build signed Android App Bundle
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.AZI_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.AZI_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.AZI_ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
