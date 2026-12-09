@@ -1,15 +1,15 @@
 {
-  "id": "/Azi/",
+  "id": "./",
   "name": "AZi Social Video",
   "short_name": "AZi",
   "description": "AZi social video and creator platform",
-  "start_url": "/Azi/",
-  "scope": "/Azi/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#0b1018",
   "theme_color": "#0b1018",
   "icons": [
-    {"src": "/Azi/azi-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+    {"src": "./azi-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
   ]
 }
