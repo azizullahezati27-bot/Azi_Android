@@ -1,0 +1,17 @@
+{
+  "name": "azi-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Independent AZi Android application",
+  "scripts": {
+    "android:sync": "cap sync android",
+    "android:build:debug": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.9",
+    "@capacitor/core": "7.6.9"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.9"
+  }
+}
