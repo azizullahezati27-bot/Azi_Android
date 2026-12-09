@@ -594,8 +594,8 @@ function setAziTheme(isDark,persist=true){
  }
  if(persist){try{localStorage.setItem('azi_dark',isDark?'true':'false')}catch(error){console.warn('AZi theme preference could not be saved:',error)}}
 }
-let savedDark=false;
-try{savedDark=localStorage.getItem('azi_dark')==='true'}catch(error){console.warn('AZi theme preference could not be read:',error)}
+let savedDark=true;
+try{const savedTheme=localStorage.getItem('azi_dark');if(savedTheme!==null)savedDark=savedTheme==='true'}catch(error){console.warn('AZi theme preference could not be read:',error)}
 setAziTheme(savedDark,false);
 if(themeButton)themeButton.addEventListener('click',()=>setAziTheme(!document.body.classList.contains('dark')));
 
