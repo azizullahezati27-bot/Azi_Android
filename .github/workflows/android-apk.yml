@@ -41,23 +41,22 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Validate bundled web app
+      - name: Validate bundled AZi app
         run: |
           test -s www/index.html
+          test -s www/calls.js
           node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json')); if(!p.dependencies['@capacitor/android']) process.exit(1)"
+          node --check www/calls.js
           python3 - <<'PY'
           import re
           from pathlib import Path
           html = Path("www/index.html").read_text()
           scripts = [s for s in re.findall(r'<script\b[^>]*>([\s\S]*?)</script>', html) if s.strip()]
-          for i, script in enumerate(scripts):
-              Path(f"/tmp/azi-inline-{i}.js").write_text(script)
-          print(f"Validated HTML bundle; found {len(scripts)} inline script blocks.")
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected one inline app script, found {len(scripts)}")
+          Path("/tmp/azi-inline.js").write_text(scripts[0])
           PY
-          for file in /tmp/azi-inline-*.js; do [ -f "$file" ] && node --check "$file"; done
-
-      - name: Validate WebRTC call module
-        run: node --check www/calls.js
+          node --check /tmp/azi-inline.js
 
       - name: Generate Android project
         run: npx cap add android
@@ -67,11 +66,11 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
-          p = Path('android/app/src/main/AndroidManifest.xml')
+          p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          marker = s.find('<application')
+          marker = s.find("<application")
           if marker < 0:
-              raise SystemExit('Android manifest has no application element')
+              raise SystemExit("Android manifest has no application element")
           entries = [
               '    <uses-permission android:name="android.permission.CAMERA" />',
               '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
@@ -82,38 +81,9 @@ jobs:
           for entry in entries:
               name = entry.split('android:name="', 1)[1].split('"', 1)[0]
               if 'android:name="' + name + '"' not in s:
-                  marker = s.find('<application')
-                  s = s[:marker] + entry + '\\n' + s[marker:]
+                  marker = s.find("<application")
+                  s = s[:marker] + entry + "\n" + s[marker:]
           ET.fromstring(s)
-          p.write_text(s)
-          PY
-
-      - name: Set Android version
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path('android/app/build.gradle')
-          s = p.read_text()
-          s, a = re.subn(r'(?m)^(\\s*versionCode\\s*=?\\s*)\\d+\\s*
-
-      - name: Build debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Upload installable debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: AZi-Android-debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 30
-, r'\\g<1>2', s, count=1)
-          s, b = re.subn(r'''(?m)^(\\s*versionName\\s*=?\\s*)["'][^"']*["']''', r'\\g<1>"1.0.1"', s, count=1)
-          if a != 1 or b != 1:
-              raise SystemExit('Could not safely set Android version')
           p.write_text(s)
           PY
 
