@@ -1,0 +1,144 @@
+name: Build AZi Android Play Store AAB
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout AZi Android
+        uses: actions/checkout@v4
+
+      - name: Require protected signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.AZI_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.AZI_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.AZI_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.AZI_ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || (echo "Missing AZI_ANDROID_KEYSTORE_BASE64" && exit 1)
+          test -n "$KEYSTORE_PASSWORD" || (echo "Missing AZI_ANDROID_KEYSTORE_PASSWORD" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing AZI_ANDROID_KEY_ALIAS" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing AZI_ANDROID_KEY_PASSWORD" && exit 1)
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate AZi web bundle
+        run: |
+          test -s www/index.html
+          test -s www/calls.js
+          node --check www/calls.js
+          node -e "const p=require('./package.json'); if(!p.dependencies['@capacitor/android']) process.exit(1)"
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Add camera and microphone permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = s.find("<application")
+          if marker < 0:
+              raise SystemExit("Android manifest has no application element")
+          entries = [
+              '    <uses-permission android:name="android.permission.CAMERA" />',
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+              '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
+              '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />',
+          ]
+          for entry in entries:
+              name = entry.split('android:name="', 1)[1].split('"', 1)[0]
+              if 'android:name="' + name + '"' not in s:
+                  marker = s.find("<application")
+                  s = s[:marker] + entry + "\n" + s[marker:]
+          ET.fromstring(s)
+          p.write_text(s)
+          PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Configure release signing
+        env:
+          KEYSTORE_B64: ${{ secrets.AZI_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.AZI_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.AZI_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.AZI_ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/azi-release.jks"
+          test -s "$RUNNER_TEMP/azi-release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/azi-release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          if "signingConfigs" not in s:
+              anchor = "    buildTypes {"
+              if anchor not in s:
+                  raise SystemExit("Could not find buildTypes block in app/build.gradle")
+              block = """    signingConfigs {
+                  release {
+                      storeFile file(System.getenv("RUNNER_TEMP") + "/azi-release.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+
+          """
+              s = s.replace(anchor, block + anchor, 1)
+          release_anchor = "        release {"
+          if release_anchor not in s:
+              raise SystemExit("Could not find release buildType")
+          start = s.index(release_anchor)
+          end = s.find("\n        }", start)
+          if end < 0:
+              raise SystemExit("Could not parse release buildType")
+          release_block = s[start:end]
+          if "signingConfig" not in release_block:
+              s = s[:end] + "\n            signingConfig signingConfigs.release" + s[end:]
+          p.write_text(s)
+          PY
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.AZI_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.AZI_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.AZI_ANDROID_KEY_PASSWORD }}
+
+      - name: Build signed Android App Bundle
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          test -s app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload signed Play Store AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: AZi-Android-Play-Store-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/azi-release.jks"
