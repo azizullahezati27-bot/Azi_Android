@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1018"><meta name="description" content="AZi — A social video and creator platform">
+<link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AZi">
+<title>AZi | Social Video Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+#entryGate{position:fixed;inset:0;z-index:2000;overflow:auto;background:radial-gradient(ellipse at 15% 0%,#344b6288,transparent 45%),var(--bg);display:flex;align-items:center;justify-content:center;padding:22px}
+body.guest-mode .nav:not([data-filter="videos"]),body.guest-mode .profile-mini,body.guest-mode .section-title,body.guest-mode #contactsQuickButton,body.guest-mode #messengerQuickLink,body.guest-mode #accountLabel{display:none!important}
+body.guest-mode .layout{grid-template-columns:0 minmax(0,1fr)}body.guest-mode .left{padding:0;border:0;background:transparent;box-shadow:none}
+body.guest-mode .nav:not([data-filter="videos"]),body.guest-mode .profile-mini,body.guest-mode .section-title,body.guest-mode #contactsQuickButton,body.guest-mode #messengerQuickLink,body.guest-mode #accountLabel{display:none!important}
+body.guest-mode .layout{grid-template-columns:0 minmax(0,1fr)}body.guest-mode .left{padding:0;border:0;background:transparent;box-shadow:none}
+#entryGate.hidden{display:none!important}#entryCard{width:min(520px,100%);padding:22px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(155deg,#172332,#111a26);box-shadow:var(--shadow)}
+#entryBrand{font-size:38px;font-weight:900;letter-spacing:4px;text-align:center;margin:4px 0 8px}#entryBrand span{color:var(--accent)}
+.oauth-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.oauth-row button{min-width:0;padding:10px 5px;font-size:12px}
+.voice-comment-btn{min-width:42px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--soft);color:var(--text)}.voice-comment-btn.recording{background:#713b45;color:#fff;border-color:#b45b69}
+.comment audio{display:block;width:min(280px,100%);height:38px;margin-top:8px}
+.notification-item{cursor:pointer}
+.message-btn{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:11px}.message-btn:disabled{display:none}.message-bubble{max-width:85%;padding:9px 12px;border-radius:13px;margin:7px 0;line-height:1.7;overflow-wrap:anywhere}.message-mine{margin-right:auto;background:var(--accent2)}.message-theirs{margin-left:auto;background:var(--panel);border:1px solid var(--line)}
+:root{--bg:#f3f5f7;--panel:#fff;--text:#202b38;--muted:#778493;--line:#e4e9ee;--soft:#edf1f5;--accent:#536b83;--accent2:#d7e0e8;--danger:#b85c68;--shadow:0 12px 34px #1d30400b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;transition:background .2s,color .2s}body.dark{--bg:#111923;--panel:#1a2633;--text:#edf2f7;--muted:#a0adba;--line:#2c3947;--soft:#253342;--accent:#a9bacb;--accent2:#34485c;--shadow:0 12px 34px #0003}
+button,input,textarea{font:inherit}button{cursor:pointer}.top{height:68px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1160px)/2));gap:14px}.brand{font-size:28px;font-weight:900;letter-spacing:.5px;color:var(--text)}.brand i{font-style:normal;color:#91a5b9}.search{max-width:440px;flex:1;background:var(--soft);border-radius:14px;padding:12px 15px;color:var(--text);border:1px solid transparent;outline:none}.search:focus,input:focus,textarea:focus{border-color:#93a7ba}.iconbtn{width:42px;height:42px;border-radius:13px;background:var(--soft);color:var(--text);font-size:18px;border:1px solid var(--line)}.top-actions{display:flex;gap:8px;align-items:center}.layout{max-width:1160px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:220px minmax(0,650px) 230px;gap:20px}.panel,.post,.composer{background:var(--panel);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow)}.side{padding:15px;height:max-content;position:sticky;top:88px}.nav{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:12px;color:var(--muted);cursor:pointer;margin:3px 0}.nav:hover,.nav.active{background:var(--soft);color:var(--text)}.nav b{font-size:19px;width:24px;text-align:center}.section-title{font-size:12px;color:var(--muted);margin:20px 8px 8px}.profile-mini{display:flex;align-items:center;gap:10px;padding:8px}.avatar{width:43px;height:43px;border-radius:50%;background:linear-gradient(135deg,#cbd5df,#8498ad);display:grid;place-items:center;color:#fff;font-weight:bold;flex-shrink:0}.avatar.small{width:36px;height:36px;font-size:13px}.muted{color:var(--muted);font-size:12px}.main{min-width:0}.composer{padding:17px;margin-bottom:17px}.composer-head{display:flex;gap:12px;align-items:center}.composer textarea{width:100%;resize:vertical;min-height:76px;border:1px solid transparent;outline:0;background:transparent;color:var(--text);padding:14px 0;line-height:1.8}.compose-actions{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;gap:8px}.subbtn{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 13px;margin-left:6px}.primary{background:#344b62;color:white;border:0;border-radius:11px;padding:11px 19px}.primary:disabled{opacity:.55;cursor:not-allowed}.post{padding:17px;margin-bottom:15px}.posthead{display:flex;align-items:center;gap:10px}.posthead .meta{flex:1;min-width:0}.posttext{line-height:1.95;margin:15px 0;white-space:pre-wrap;overflow-wrap:anywhere}.post img{width:100%;max-height:480px;object-fit:contain;background:var(--soft);border-radius:14px}.post-actions{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:12px;margin-top:13px}.action{background:transparent;color:var(--muted);padding:9px 12px;border-radius:10px;border:0}.action:hover,.action.liked{background:var(--soft);color:var(--danger)}.commentbox{display:none;margin-top:12px}.commentbox input,.authbox input{width:100%;padding:12px 13px;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:12px;outline:0}.comment{font-size:13px;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.7;overflow-wrap:anywhere}.right-card{padding:17px;margin-bottom:14px}.foot{font-size:11px;color:var(--muted);line-height:2;padding:10px}.empty{text-align:center;color:var(--muted);padding:34px 18px;line-height:1.9}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#263748;color:white;padding:12px 18px;border-radius:12px;display:none;z-index:30;max-width:90%;text-align:center}.authbox{padding:17px;margin-bottom:17px}.authgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.authbox input{margin:5px 0}.authbox .full{grid-column:1/-1}.auth-switch{display:flex;gap:8px;margin-bottom:12px}.auth-switch button{flex:1}.status{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}.hidden{display:none!important}.preview{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:10px}.account-pill{font-size:12px;color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.danger{color:var(--danger)}.report-dialog{position:fixed;inset:0;z-index:1100;background:#050c12c9;display:none;align-items:center;justify-content:center;padding:16px}.report-dialog.open{display:flex}.report-card{width:min(460px,100%);padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.report-card select,.report-card textarea{width:100%;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--text)}.report-card textarea{min-height:90px;resize:vertical}.report-actions{display:flex;justify-content:flex-end;gap:8px}.post-menu{background:transparent;color:var(--muted);border:0;font-size:19px;padding:5px}.follow-btn{background:var(--soft);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:11px;white-space:nowrap}.follow-btn:disabled{display:none}
+@media(max-width:960px){.layout{grid-template-columns:190px minmax(0,1fr)}.right{display:none}}
+@media(max-width:650px){.top{height:60px;padding:0 10px;gap:8px}.search{max-width:none;min-width:0}.layout{display:block;margin:12px auto;padding:0 10px}.left{display:none}.composer,.post{border-radius:15px;padding:14px}.brand{font-size:24px}.account-pill{display:none}}
+
+/* AZi visual system refresh: obsidian, pearl and restrained champagne accents. */
+:root{
+ --bg:#0b1018;--panel:#121b27;--text:#f2f4f7;--muted:#9aa8b8;
+ --line:#263547;--soft:#1a2736;--accent:#9fb4c8;--accent2:#344356;
+ --danger:#e17b83;--shadow:0 18px 48px #02060c66;
+ color-scheme:dark;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% -8%,#27384a88 0,transparent 42%),
+  
+  var(--bg);
+ color:var(--text);
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+}
+body.dark{--bg:#080d14;--panel:#101925;--text:#f4f5f7;--muted:#9aa8b8;--line:#263547;--soft:#182535;--accent:#9fb4c8;--accent2:#34485d;--shadow:0 18px 48px #0008}
+.top{
+ background:#101925eF;backdrop-filter:blur(18px);
+ border-bottom-color:#ffffff12;box-shadow:0 8px 30px #02060c30;
+}
+.brand{letter-spacing:1.8px;font-weight:850}
+.brand i{color:var(--accent)}
+.search{border:1px solid #ffffff10;background:#ffffff08}
+.search:focus,input:focus,textarea:focus{border-color:#9fb4c8;box-shadow:0 0 0 3px #9fb4c81c}
+.iconbtn,.subbtn,.follow-btn{
+ border-color:#ffffff14;background:linear-gradient(145deg,#ffffff0c,#ffffff04);
+ transition:transform .18s ease,border-color .18s ease,background .18s ease;
+}
+.iconbtn:hover,.subbtn:hover,.follow-btn:hover{transform:translateY(-1px);border-color:#9fb4c870}
+.panel,.post,.composer{
+ border-color:#ffffff12;
+ background:linear-gradient(155deg,#172332f5,#111a26f7);
+ box-shadow:var(--shadow);
+}
+.side{backdrop-filter:blur(16px)}
+.nav{transition:background .18s ease,color .18s ease}
+.nav:hover,.nav.active{background:linear-gradient(100deg,#9fb4c820,#9fb4c808);color:#f2f4f7}
+.nav b{color:var(--accent)}
+.avatar{background:linear-gradient(135deg,#cbd5df,#7189a1);color:#17202b}
+.composer textarea::placeholder,.search::placeholder{color:#8292a4}
+.primary{
+ background:linear-gradient(120deg,#9fb4c8,#7189a1);
+ color:#17202a;font-weight:750;
+ box-shadow:0 8px 22px #9fb4c824;
+ transition:transform .18s ease,filter .18s ease;
+}
+.primary:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.post,.composer,.panel{border-radius:20px}
+.post img{border:1px solid #ffffff12}
+.action:hover,.action.liked{background:#9fb4c818;color:var(--accent)}
+.authbox{padding:22px}
+.authbox input,.commentbox input{
+ background:#0d1621;border-color:#2b3a4b;
+}
+.status,.muted{color:var(--muted)}
+.toast{background:#9fb4c8;color:#17202a;font-weight:650;box-shadow:0 12px 34px #0006}
+@media(max-width:650px){
+ .top{background:#101925f5}
+ .layout{margin-top:10px}
+ .composer,.post{border-radius:17px}
+}
+
+
+/* AZi unified slate-blue design: no gold accents and no unsolicited motion. */
+:root{--accent:#9fb4c8;--accent2:#34485d}
+body{background:radial-gradient(ellipse at 12% -8%,#27384a88 0,transparent 42%),var(--bg)}
+.brand i,.nav b{color:var(--accent)}
+.search:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #9fb4c81c}
+.iconbtn:hover,.subbtn:hover,.follow-btn:hover{transform:none;border-color:#9fb4c870}
+.nav:hover,.nav.active{background:linear-gradient(100deg,#9fb4c820,#9fb4c808);color:var(--text)}
+.avatar{background:linear-gradient(135deg,#cbd5df,#7189a1);color:#17202b}
+.primary{background:linear-gradient(120deg,#9fb4c8,#7189a1);color:#101925;font-weight:750;box-shadow:0 8px 22px #7189a124}
+.primary:hover{transform:none;filter:none}
+.action:hover,.action.liked{background:#9fb4c818;color:var(--accent)}
+.toast{background:#34485d;color:#f2f4f7;font-weight:650;box-shadow:0 12px 34px #0006}
+html{scroll-behavior:auto!important}*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+
+/* Compact five-color accent picker */
+.notification-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--accent);color:#101820;font-size:11px;font-weight:800;margin-inline-start:auto}.notification-badge.hidden{display:none}
+.notification-item{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}.notification-item.unread{border-color:var(--accent);background:var(--panel)}.badge-dot{color:var(--accent);font-size:12px;line-height:1.2;padding-top:3px}.notification-item .notification-copy{flex:1;min-width:0}.notification-item time{display:block;margin-top:5px;font-size:12px;color:var(--muted)}
+#themePicker{position:fixed;left:14px;bottom:16px;z-index:1000;margin:0;padding:0;border:0;background:transparent}
+#themePickerToggle{width:38px;height:38px;border:3px solid var(--panel);box-shadow:0 4px 18px #0008;cursor:pointer}
+#themePickerOptions{position:absolute;left:0;bottom:48px;padding:10px 12px;border:1px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:var(--shadow);display:flex;gap:11px;white-space:nowrap}
+#themePickerOptions[hidden]{display:none}
+#menuToggle{display:none}
+@media(max-width:650px){#menuToggle{display:block;flex-shrink:0}.left{display:block!important;position:fixed;z-index:900;top:66px;left:10px;width:min(285px,calc(100vw - 20px));max-height:calc(100dvh - 82px);overflow:auto;transform:translateX(calc(-100% - 20px));box-shadow:0 20px 50px #0009}.left.menu-open{transform:translateX(0)}.top{justify-content:flex-start}.top .brand{margin-right:auto}}
+.theme-picker{margin-top:18px;padding:12px 8px 4px;border-top:1px solid var(--line)}
+.theme-picker-trigger{width:23px;height:23px;padding:0;border:2px solid var(--text);border-radius:50%;background:conic-gradient(#8ba9c7 0 20%,#9b8bd1 20% 40%,#5b9f8c 40% 60%,#d17f91 60% 80%,#d2b36e 80% 100%);box-shadow:0 0 0 2px var(--panel);display:block}
+.theme-picker-label{font-size:10px;color:var(--muted);margin-left:8px}
+.theme-picker-options{display:flex;gap:9px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.theme-swatch{width:17px;height:17px;border-radius:50%;border:2px solid #ffffff55;padding:0;box-shadow:0 0 0 1px var(--line)}
+.theme-swatch[aria-pressed="true"]{outline:2px solid var(--text);outline-offset:2px}
+.theme-picker[hidden] .theme-picker-options{display:none}
+.nav b svg{display:block;margin:auto}
+
+/* Keep every accent-driven control in sync with the five-color picker. */
+.search:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.primary{background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 68%,#27384a));color:#101925;box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 18%,transparent)}
+.action:hover,.action.liked{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.toast{background:var(--accent2);color:#f2f4f7}
+</style>
+</head>
+<body>
+<div id="entryGate"><div id="entryCard">
+ <div id="entryBrand">AZ<span>i</span></div>
+ <p style="text-align:center;color:var(--muted);line-height:1.8">وارد دنیای ویدئو و سازندگان AZi شوید.</p>
+ <div id="entryAuthMount"></div>
+ <div class="oauth-row"><button class="subbtn" id="oauthFacebook">Facebook</button><button class="subbtn" id="oauthTwitter">X / Twitter</button><button class="subbtn" id="oauthApple">Apple</button></div>
+ <button class="primary" id="continueGuest" style="width:100%;margin-top:12px">تماشای ویدئو به‌عنوان مهمان</button>
+ <div class="status" style="text-align:center">مهمان فقط ویدئوها را می‌بیند و نام سازندگان و نظر‌دهندگان برای او نمایش داده نمی‌شود.</div>
+</div></div>
+<header class="top"><button class="iconbtn" id="menuToggle" type="button" aria-label="Open AZi menu" title="Menu">☰</button><div class="brand">AZ<i>i</i></div><input id="search" class="search" placeholder="Search AZi..." aria-label="Search"><div class="top-actions"><a class="iconbtn" id="messengerQuickLink" href="./messenger/" title="AZi Messenger" aria-label="AZi Messenger" style="display:grid;place-items:center;text-decoration:none">✉</a><button class="iconbtn" id="contactsQuickButton" type="button" title="Contacts" aria-label="Contacts"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.5-3 2.5-4.7 5.5-4.7s5 1.7 5.5 4.7"></path><path d="M16 5.2a3.1 3.1 0 0 1 0 5.9M17 14.5c2.1.6 3.3 2.1 3.6 4.5"></path></svg></button><span id="accountLabel" class="account-pill">Guest</span><button class="iconbtn" id="theme" title="Light/dark mode" aria-label="Light/dark mode">◐</button></div></header>
+<div class="layout">
+<aside class="left panel side">
+<div class="profile-mini"><label class="avatar" id="sideAvatar" for="avatarFile" title="Change profile photo" style="cursor:pointer">A</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden disabled><div><b id="sideName">AZi Guest</b><div class="muted" id="sideState">Sign in to publish</div></div></div>
+<div class="nav active" data-filter="all"><b>⌂</b> Home</div><div class="nav" data-filter="videos"><b>▶</b> ویدئوها</div>
+<div class="nav" data-filter="contacts"><b>♙</b> Contacts</div>
+<div class="nav" data-filter="friends"><b>♧</b> Friends</div>
+<div class="nav" data-filter="notifications"><b>◉</b> Notifications <span id="notificationBadge" class="notification-badge hidden">0</span></div>
+<a class="nav" href="./messenger/" style="text-decoration:none"><b>✉</b> AZi Messenger</a>
+<div class="nav" data-filter="profile"><b>◎</b> Personal page</div>
+<div class="nav" data-filter="share"><b>↗</b> Share AZi</div>
+<div class="section-title">Account</div><div class="nav" id="editProfile" style="display:none"><b>✎</b> Edit profile</div><div class="nav" id="signOut" style="display:none"><b>⇥</b> Sign out</div>
+</aside>
+<main class="main">
+<section class="panel authbox" id="authPanel">
+<div class="auth-switch"><button class="primary" id="showLogin">Sign in</button><button class="subbtn" id="showSignup">Create account</button></div>
+<div id="authFields" class="authgrid"><input class="full" id="authEmail" type="email" autocomplete="email" placeholder="Email"><input class="full" id="authPassword" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)"><input class="full hidden" id="authName" type="text" placeholder="Display name"></div>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="primary" id="authSubmit">Sign in to AZi</button><button class="subbtn" id="forgotPassword">Forgot password</button></div><div id="authStatus" class="status">Create an account or sign in with your email to publish online. If email confirmation is enabled, a confirmation link will be sent.</div>
+</section>
+<section class="composer" id="composer">
+<div class="composer-head"><div class="avatar" id="composerAvatar">A</div><b>What's on your mind?</b><span class="muted" id="avatarHint"></span></div>
+<textarea id="postText" placeholder="Sign in to create a post..." disabled></textarea><div id="preview"></div>
+<div class="compose-actions"><div><label class="subbtn" for="photo">▧ Add photo</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden disabled><button class="subbtn" id="clear">Clear</button></div><button class="primary" id="publish" disabled>Publish post</button></div>
+</section>
+<section class="panel right-card hidden" id="profileSummary" style="margin-bottom:15px"><div style="display:flex;align-items:center;gap:13px"><div class="avatar" id="profileAvatar">A</div><div><b id="profileTitle">My profile</b><div class="muted" id="profileEmail"></div></div></div><p id="profileBio" style="line-height:1.9;margin:14px 0"></p><div class="muted" id="profileStats"></div><button class="subbtn" id="editProfileDetails" style="margin-top:12px">Edit profile details</button></section><section class="panel right-card hidden" id="contactsPanel" style="margin-bottom:15px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Contacts AZi</b><span class="muted" id="contactsCount">Registered users</span></div><input id="contactsSearch" type="search" placeholder="Search contacts..." style="width:100%;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--soft);color:var(--text)"><div id="contactsList"><div class="empty">برای دیدن Contacts وارد Account شوید.</div></div></section><section class="panel right-card hidden" id="messagesPanel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>Private messages</b><div style="display:flex;gap:6px;align-items:center"><button class="subbtn" id="startAudioCall" type="button" title="Audio call" disabled>☎ Audio</button><button class="subbtn" id="startVideoCall" type="button" title="Video call" disabled>▣ Video</button><span class="muted" id="chatStatus">Private conversation</span></div></div><div id="messagePeople" style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0"></div><div id="messageThread" class="panel" style="padding:12px;min-height:180px;max-height:420px;overflow:auto;background:var(--soft)"><div class="empty">To start, select Message on a user's post.</div></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;align-items:center"><input id="messageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,audio/webm,audio/ogg,audio/mp4,audio/mpeg" hidden><button class="subbtn" id="attachMessage" type="button" title="Send photo or file">＋ File</button><button class="subbtn" id="recordVoice" type="button" title="Record voice message">🎙 Record audio</button><input id="messageInput" maxlength="4000" placeholder="Write a private message..." style="flex:1;min-width:140px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--soft);color:var(--text)"><button class="primary" id="sendMessage">Send</button></div><div class="muted" style="margin-top:6px">Photos, PDFs, text, and voice messages · 20 MB per file</div></section>
+<section id="callOverlay" class="hidden" style="position:fixed;inset:0;z-index:1000;background:rgba(5,12,18,.88);padding:18px;display:flex;align-items:center;justify-content:center">
+ <div class="panel" style="width:min(760px,100%);max-height:94vh;overflow:auto;padding:18px;background:var(--panel);color:var(--text)">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="callTitle">AZi Call</b><span id="callState" class="muted">Connecting...</span></div>
+  <div id="incomingCallActions" class="hidden" style="display:flex;gap:8px;margin:14px 0"><button class="primary" id="acceptCall">Accept call</button><button class="subbtn" id="rejectCall">Decline call</button></div>
+  <div id="callMedia" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px">
+   <video id="localCallVideo" autoplay muted playsinline style="display:none;width:100%;max-height:320px;object-fit:cover;border-radius:12px;background:#101820"></video>
+   <div id="remoteCallMedia" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:180px;background:#101820;border-radius:12px;padding:8px"><span style="color:#fff">Waiting for the other participant...</span></div>
+  </div>
+  <div id="activeCallActions" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="subbtn" id="enableCallAudio" type="button">Enable audio and video</button><button class="subbtn" id="toggleCallMic">Mute microphone</button><button class="subbtn" id="toggleCallCamera">Turn off camera</button><button class="primary" id="endCall">End call</button></div>
+ </div>
+</section>
+<section class="panel right-card hidden" id="friendsPanel"><div style="display:flex;align-items:center;justify-content:space-between"><b>Friends</b><span class="muted" id="friendsCount"></span></div><div id="friendsList" style="margin-top:12px"></div></section>
+<section class="panel right-card hidden" id="notificationsPanel"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>Notifications</b><button class="subbtn" id="markNotificationsRead" type="button">Mark all as read</button></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="subbtn" id="enablePushNotifications" type="button">Enable phone notifications</button><span class="muted" id="pushStatus" aria-live="polite">Receive AZi alerts when the app is closed.</span></div><div id="notificationsList" style="display:grid;gap:9px;margin-top:12px"><div class="empty">Sign in to view notifications.</div></div></section>
+<section class="panel right-card hidden" id="sharePanel"><b>Share AZi</b><p class="muted" style="line-height:1.8">Invite people to discover the AZi social platform.</p><button class="primary" id="shareAziButton" type="button">Share AZi link</button><button class="subbtn" id="copyAziButton" type="button">Copy link</button></section><section class="panel right-card hidden" id="videosPanel"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>ویدئوهای AZi</b><span class="muted" id="videoCount"></span></div><div id="videoFeed" style="display:grid;gap:16px;margin-top:14px"></div></section><div id="feed"><div class="panel empty">Loading AZi...</div></div>
+</main>
+
+</div><div class="theme-picker" id="themePicker"><button class="theme-picker-trigger" id="themePickerToggle" type="button" aria-label="Choose accent color" title="Choose accent color"></button><div class="theme-picker-options" id="themePickerOptions" hidden><button class="theme-swatch" type="button" data-accent="#9fb4c8" data-accent2="#34485d" style="background:#9fb4c8" aria-label="Slate blue" aria-pressed="true"></button><button class="theme-swatch" type="button" data-accent="#a99ad8" data-accent2="#51436f" style="background:#a99ad8" aria-label="Violet" aria-pressed="false"></button><button class="theme-swatch" type="button" data-accent="#83b7a2" data-accent2="#315f50" style="background:#83b7a2" aria-label="Sage green" aria-pressed="false"></button><button class="theme-swatch" type="button" data-accent="#d18c9b" data-accent2="#70404c" style="background:#d18c9b" aria-label="Rose" aria-pressed="false"></button><button class="theme-swatch" type="button" data-accent="#c2a7a0" data-accent2="#65514c" style="background:#c2a7a0" aria-label="Warm stone" aria-pressed="false"></button></div></div><section id="reportDialog" class="report-dialog" role="dialog" aria-modal="true" aria-labelledby="reportTitle"><div class="report-card"><h3 id="reportTitle" style="margin:0 0 8px">Report this post</h3><p class="muted">Reports are sent privately to the AZi moderation team.</p><label for="reportReason">Reason</label><select id="reportReason"><option value="spam">Spam or misleading content</option><option value="harassment">Harassment or bullying</option><option value="hate">Hateful or abusive content</option><option value="violence">Violent or dangerous content</option><option value="sexual">Sexual or inappropriate content</option><option value="privacy">Privacy violation</option><option value="copyright">Copyright concern</option><option value="other">Other</option></select><label for="reportDetails">Additional details (optional)</label><textarea id="reportDetails" maxlength="1000" placeholder="Add context to help the review team..."></textarea><div class="report-actions"><button class="subbtn" id="cancelReport" type="button">Cancel</button><button class="primary" id="submitReport" type="button">Submit report</button></div></div></section><div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+'use strict';
+const SUPABASE_URL='https://vwapnekvffclveogeqkm.supabase.co';
+const SUPABASE_KEY='sb_publishable_lrsWM95rZcWpuq1hN7a_wQ_pcQIObTV';
+const VAPID_PUBLIC_KEY='BKZVwgO1Wt7t0A76c-dDTl_2W3NCkA2adiT8zAS21efcTArsMLOrqI4i9joXNHW8Fsp_-WKHjKXNgJ-251F8bSQ';
+const BUCKET='azi-app-media';
+const PRIVATE_BUCKET='azi-app-private';
+const PRIVATE_MAX=20*1024*1024;
+const PRIVATE_TYPES=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','text/plain','audio/webm','audio/ogg','audio/mp4','audio/mpeg']);
+const SHARED_AUTH_STORAGE_KEY='sb-vwapnekvffclveogeqkm-auth-token';
+const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:SHARED_AUTH_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+let guestMode=false;let user=null,profile=null,posts=[],photoFile=null,filter='all',authMode='login',busy=false,followingIds=new Set(),activeChatId=null,messageRows=[],messageChannel=null,notificationChannel=null,notifications=[],voiceRecorder=null,voiceChunks=[],activeCall=null,activeRoom=null,callChannel=null,callInboxChannel=null,callMicOn=true,callCameraOn=true,callConnecting=false;
+let ringtoneTimer=null,ringtoneContext=null,callPollTimer=null,callPollBusy=false,callReconnectAt=0;
+window.addEventListener('offline',()=>{if(activeCall)$('callState').textContent='Internet connection lost. The call will reconnect when the network returns.'});
+window.addEventListener('online',()=>{if(activeCall)$('callState').textContent='Connection restored. LiveKit is recovering the call…'});
+let saved=new Set(JSON.parse(localStorage.getItem('azi_saved')||'[]'));
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',3200)}
+function stopRingtone(){if(ringtoneTimer){clearInterval(ringtoneTimer);ringtoneTimer=null}if(ringtoneContext&&ringtoneContext.state==='running')ringtoneContext.suspend().catch(()=>{})}
+document.addEventListener('pointerdown',()=>{try{const AC=window.AudioContext||window.webkitAudioContext;if(AC&&!ringtoneContext)ringtoneContext=new AC();if(ringtoneContext?.state==='suspended')ringtoneContext.resume().catch(()=>{})}catch(e){}},{once:true});
+async function startRingtone(mode='incoming'){stopRingtone();try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!ringtoneContext)ringtoneContext=new AC();if(ringtoneContext.state==='suspended')await ringtoneContext.resume();const beep=()=>{if(!ringtoneContext||ringtoneContext.state!=='running')return;const t=ringtoneContext.currentTime;const tones=mode==='outgoing'?[440,520]:[880,660];tones.forEach((hz,i)=>{const osc=ringtoneContext.createOscillator(),gain=ringtoneContext.createGain(),at=t+i*.22;osc.type='sine';osc.frequency.setValueAtTime(hz,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(mode==='outgoing'?.075:.12,at+.025);gain.gain.setValueAtTime(mode==='outgoing'?.075:.12,at+.16);gain.gain.exponentialRampToValueAtTime(.0001,at+.2);osc.connect(gain);gain.connect(ringtoneContext.destination);osc.start(at);osc.stop(at+.22)})};beep();ringtoneTimer=setInterval(beep,mode==='outgoing'?2200:1500)}catch(e){console.warn('AZi ringtone unavailable:',e)}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setBusy(v){busy=v;$('authSubmit').disabled=v;$('publish').disabled=v||!user;$('authSubmit').textContent=v?'Please wait':(authMode==='login'?'Sign in to AZi':'Create account')}
+function nameOf(){return profile?.display_name||user?.email?.split('@')[0]||'AZi User'}
+function updateAccount(){
+ const logged=!!user; $('authPanel').classList.toggle('hidden',logged);if(logged){guestMode=false;document.body.classList.remove('guest-mode');entryGate.classList.add('hidden')}else if(!guestMode)entryGate.classList.remove('hidden');
+ $('accountLabel').textContent=logged?nameOf():'Guest';
+ $('sideName').textContent=logged?nameOf():'AZi Guest';$('sideState').textContent=logged?'Account active':'Sign in to publish';
+ const initial=esc((nameOf()[0]||'A').toUpperCase());const avatar=profile?.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':initial;$('sideAvatar').innerHTML=avatar;$('composerAvatar').innerHTML=avatar;$('avatarFile').disabled=!logged;$('avatarHint').textContent=logged?'برای تغییر عکس، روی تصویر حساب بزنید':'';
+ $('signOut').style.display=logged?'flex':'none';$('editProfile').style.display=logged?'flex':'none';
+ $('postText').disabled=!logged;$('photo').disabled=!logged;$('publish').disabled=!logged;
+ $('postText').placeholder=logged?'Share an idea, update, or moment…':'Sign in to create a post…';
+}
+const entryGate=$('entryGate');
+$('entryAuthMount').appendChild($('authPanel'));
+$('continueGuest').onclick=()=>{guestMode=true;document.body.classList.add('guest-mode');filter='videos';document.querySelectorAll('.nav[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='videos'));entryGate.classList.add('hidden');loadVideos();render();toast('حالت مهمان: فقط تماشای ویدئو')};
+function showEntryGate(){if(!user){guestMode=false;document.body.classList.remove('guest-mode');entryGate.classList.remove('hidden')}}
+async function oauthSignIn(provider){try{const {error}=await db.auth.signInWithOAuth({provider,options:{redirectTo:'https://azizullahezati27-bot.github.io/Azi/'}});if(error)throw error}catch(e){toast(e.message||'ورود اجتماعی ناموفق بود')}}
+$('oauthFacebook').onclick=()=>oauthSignIn('facebook');$('oauthTwitter').onclick=()=>oauthSignIn('twitter');$('oauthApple').onclick=()=>oauthSignIn('apple');
+function switchAuth(mode){authMode=mode;$('showLogin').className=mode==='login'?'primary':'subbtn';$('showSignup').className=mode==='signup'?'primary':'subbtn';$('authName').classList.toggle('hidden',mode!=='signup');$('authSubmit').textContent=mode==='login'?'ورود به AZi':'ایجاد حساب';$('authStatus').textContent=mode==='login'?'ایمیل و رمز عبور حساب خود را وارد کنید.':'ایمیل معتبر و رمز عبور حداقل ۶ حرفی وارد کنید. اگر تأیید ایمیل فعال باشد، پیام تأیید ارسال می‌شود.'}
+$('showLogin').onclick=()=>switchAuth('login');$('showSignup').onclick=()=>switchAuth('signup');
+$('forgotPassword').onclick=async()=>{const email=$('authEmail').value.trim();if(!email){toast('Enter your account email first');$('authEmail').focus();return}try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;$('authStatus').textContent='اگر این ایمیل در سیستم ثبت باشد، پیوند بازنشانی رمز برایتان ارسال می‌شود. صندوق ورودی و هرزنامه را بررسی کنید.';toast('درخواست بازنشانی رمز ارسال شد')}catch(e){toast(e.message||'ارسال پیوند ناموفق بود')}};
+async function editProfileDetails(){if(!user)return;const display_name=prompt('Display name:',profile?.display_name||nameOf());if(display_name===null)return;if(!display_name.trim()){toast('Name cannot be empty');return}const bio=prompt('معرفی کوتاه خود را بنویسید:',profile?.bio||'');if(bio===null)return;if(bio.length>240){toast('معرفی باید حداکثر ۲۴۰ حرف باشد');return}try{const {data,error}=await db.from('azi_app_profiles').upsert({id:user.id,display_name:display_name.trim(),bio:bio.trim()},{onConflict:'id'}).select().single();if(error)throw error;profile=data;updateAccount();render();toast('اطلاعات پروفایل ذخیره شد')}catch(e){toast(e.message||'ویرایش پروفایل ناموفق بود')}}
+$('editProfile').onclick=editProfileDetails;$('editProfileDetails').onclick=editProfileDetails;
+$('authSubmit').onclick=async()=>{
+ if(!db||busy)return;const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||!password){toast('Enter your email and password');return}if(password.length<6){toast('Password must be at least 6 characters');return}
+ setBusy(true);$('authStatus').textContent='Connecting to the account service…';
+ try{
+  if(authMode==='signup'){
+   const display_name=$('authName').value.trim()||email.split('@')[0];
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name},emailRedirectTo:'https://azizullahezati27-bot.github.io/Azi/'}});if(error)throw error;
+   if(data.session){user=data.user;guestMode=false;await ensureProfile(display_name);updateAccount();await loadFeed();toast('Account created. You are now signed in to AZi.')}
+   else{$('authStatus').textContent='Account registered. Check your email for the confirmation link, then sign in.';toast('Confirmation link sent to your email')}
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
+   user=data.user;guestMode=false;await ensureProfile();updateAccount();await loadFeed();toast('Signed in successfully')
+  }
+ }catch(e){$('authStatus').textContent=e.message||'Account operation failed';toast(e.message||'Account error')}finally{setBusy(false)}
+};
+async function ensureProfile(displayName){
+ if(!user)return;
+ const {data,error}=await db.from('azi_app_profiles').upsert({id:user.id,display_name:displayName||user.user_metadata?.display_name||user.email?.split('@')[0]||'AZi User'},{onConflict:'id'}).select().single();
+ if(error)throw error;profile=data;
+}
+$('avatarFile').onchange=async e=>{const file=e.target.files?.[0];if(!file||!user)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Only JPG, PNG, or WebP images are accepted');e.target.value='';return}if(file.size>3*1024*1024){toast('حجم عکس پروفایل حداکثر ۳ مگابایت باشد');e.target.value='';return}const oldUrl=profile?.avatar_url;const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=user.id+'/avatar-'+Date.now()+'.'+ext;try{const {error:upErr}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});if(upErr)throw upErr;const avatar_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;const {data,error}=await db.from('azi_app_profiles').update({avatar_url}).eq('id',user.id).select().single();if(error)throw error;profile=data;updateAccount();await loadFeed();toast('عکس پروفایل به‌روزرسانی شد')}catch(err){toast(err.message||'بارگذاری عکس ناموفق بود')}finally{e.target.value=''}};
+$('signOut').onclick=async()=>{try{const registration=pushRegistration||await registerPushWorker();const subscription=await registration?.pushManager?.getSubscription();if(subscription&&user)await db.from('azi_push_subscriptions').delete().eq('user_id',user.id).eq('endpoint',subscription.endpoint)}catch(pushError){console.warn('Could not remove AZi push registration:',pushError)}const {error}=await db.auth.signOut();if(error){toast(error.message);return}if(messageChannel)db.removeChannel(messageChannel);messageChannel=null;if(callInboxChannel)db.removeChannel(callInboxChannel);callInboxChannel=null;if(activeCall)finishCall(false,'');user=null;profile=null;posts=[];messageRows=[];activeChatId=null;filter='all';updateAccount();render();toast('از حساب خارج شدید')};
+$('photo').onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5*1024*1024){toast('Image size must not exceed 5 MB');e.target.value='';return}photoFile=file;$('preview').innerHTML='<img class="preview" alt="Image preview" src="'+URL.createObjectURL(file)+'">'};
+$('clear').onclick=()=>{$('postText').value='';$('photo').value='';photoFile=null;$('preview').innerHTML=''};
+$('publish').onclick=async()=>{
+ if(!user){toast('Sign in to publish');return}const body=$('postText').value.trim();if(!body&&!photoFile){toast('Add text or an image');return}
+ setBusy(true);
+ try{
+  let image_url=null;
+  if(photoFile){const ext=(photoFile.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=user.id+'/'+crypto.randomUUID()+'.'+ext;
+   const {error:upErr}=await db.storage.from(BUCKET).upload(path,photoFile,{contentType:photoFile.type,upsert:false});if(upErr)throw upErr;
+   image_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  const {error}=await db.from('azi_app_posts').insert({author_id:user.id,body,image_url});if(error)throw error;
+  $('clear').click();await loadFeed();toast('Post published successfully')
+ }catch(e){toast(e.message||'Failed to publish post')}finally{setBusy(false)}
+};
+async function loadFeed(){
+ if(!db){$('feed').innerHTML='<div class="panel empty">کتابخانهٔ ارتباط با سرور بارگذاری نشد. اتصال اینترنت را بررسی کنید.</div>';return}
+ try{
+  followingIds=new Set();if(user){const {data:following,error:fe}=await db.from('azi_app_follows').select('following_id').eq('follower_id',user.id);if(fe)throw fe;(following||[]).forEach(x=>followingIds.add(x.following_id))}
+  const {data,error}=await db.from('azi_app_posts').select('id,author_id,body,image_url,created_at').order('created_at',{ascending:false}).limit(100);if(error)throw error;
+  posts=data||[];
+  const ids=[...new Set(posts.map(p=>p.author_id))];
+  let profiles={};if(ids.length){const {data:ps,error:pe}=await db.from('azi_app_profiles').select('id,display_name,avatar_url').in('id',ids);if(pe)throw pe;(ps||[]).forEach(p=>profiles[p.id]=p)}
+  const postIds=posts.map(p=>p.id);let likes={},comments={},commentAuthors={};
+  if(postIds.length){
+   const [lr,cr]=await Promise.all([db.from('azi_app_post_likes').select('post_id,user_id').in('post_id',postIds),db.from('azi_app_comments').select('id,post_id,author_id,body,audio_url,audio_mime_type,created_at').in('post_id',postIds).order('created_at',{ascending:true})]);
+   if(lr.error)throw lr.error;if(cr.error)throw cr.error;
+   (lr.data||[]).forEach(x=>{(likes[x.post_id]??=[]).push(x.user_id)});
+   (cr.data||[]).forEach(x=>{(comments[x.post_id]??=[]).push(x)});
+   const commentIds=[...new Set((cr.data||[]).map(x=>x.author_id))];if(commentIds.length){const {data:cp,error:ce}=await db.from('azi_app_profiles').select('id,display_name').in('id',commentIds);if(ce)throw ce;(cp||[]).forEach(x=>commentAuthors[x.id]=x.display_name)}
+  }
+  posts=posts.map(p=>({...p,author:profiles[p.author_id]?.display_name||'AZi User',avatar_url:profiles[p.author_id]?.avatar_url||null,likes:likes[p.id]||[],comments:comments[p.id]||[]}));
+  posts.forEach(p=>p.comments.forEach(c=>{c.author=commentAuthors[c.author_id]||'AZi User'}));
+  render();
+ }catch(e){$('feed').innerHTML='<div class="panel empty">Posts could not be loaded.<br><span class="muted">'+esc(e.message)+'</span></div>'}
+}
+async function loadNotifications(){
+ if(!user){notifications=[];$('notificationsList').innerHTML='<div class="empty">برای دیدن اعلان‌ها وارد حساب شوید.</div>';updateNotificationBadge();return}
+ const {data,error}=await db.from('azi_notifications').select('id,actor_id,notification_type,entity_id,title,body,created_at,read_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(60);
+ if(error){$('notificationsList').innerHTML='<div class="empty">بارگذاری اعلان‌ها ناموفق بود: '+esc(error.message)+'</div>';return}
+ notifications=data||[];
+ const actorIds=[...new Set(notifications.map(n=>n.actor_id).filter(Boolean))];
+ let names={};
+ if(actorIds.length){const {data:people,error:peopleError}=await db.from('azi_app_profiles').select('id,display_name').in('id',actorIds);if(!peopleError)(people||[]).forEach(p=>names[p.id]=p.display_name||'کاربر AZi')}
+ $('notificationsList').innerHTML=notifications.length?notifications.map(n=>'<button type="button" class="notification-item '+(!n.read_at?'unread':'')+'" data-notification="'+esc(n.id)+'" style="width:100%;text-align:start;color:inherit"><div class="notification-copy"><b>'+esc(n.title||'اعلان AZi')+'</b><div>'+esc(n.body||names[n.actor_id]||'فعالیت جدید در AZi')+'</div><time>'+new Date(n.created_at).toLocaleString('fa-IR')+'</time></div>'+(!n.read_at?'<span class="badge-dot">●</span>':'')+'</button>').join(''):'<div class="empty">هنوز اعلانی دریافت نکرده‌اید.</div>';
+ updateNotificationBadge();
+}
+$('notificationsList').onclick=async event=>{
+ const item=event.target.closest('[data-notification]');if(!item||!user)return;
+ const n=notifications.find(x=>x.id===item.dataset.notification);if(!n)return;
+ if(!n.read_at){const {error}=await db.from('azi_notifications').update({read_at:new Date().toISOString()}).eq('id',n.id).eq('user_id',user.id);if(error){toast(error.message);return}n.read_at=new Date().toISOString();updateNotificationBadge()}
+ await loadNotifications();
+ if(n.entity_id){filter='all';document.querySelectorAll('.nav[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='all'));render();setTimeout(()=>{const target=document.querySelector('[data-post-id="'+n.entity_id+'"]');if(target)target.scrollIntoView({block:'center'});else toast('اعلان خوانده شد')},80)}
+};
+function updateNotificationBadge(){const count=notifications.filter(n=>!n.read_at).length;const badge=$('notificationBadge');badge.textContent=count>99?'99+':String(count);badge.classList.toggle('hidden',count===0)}
+async function markNotificationsRead(){
+ if(!user)return;
+ const {error}=await db.from('azi_notifications').update({read_at:new Date().toISOString()}).eq('user_id',user.id).is('read_at',null);
+ if(error){toast('به‌روزرسانی اعلان‌ها انجام نشد: '+error.message);return}
+ notifications=notifications.map(n=>({...n,read_at:n.read_at||new Date().toISOString()}));updateNotificationBadge();await loadNotifications();
+}
+function setupNotificationRealtime(){
+ if(notificationChannel){db.removeChannel(notificationChannel);notificationChannel=null}
+ if(!user)return;
+ notificationChannel=db.channel('azi-notifications-'+user.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'azi_notifications',filter:'user_id=eq.'+user.id},()=>{loadNotifications()}).subscribe();
+}
+function base64UrlToBytes(value){
+ const padding='='.repeat((4-value.length%4)%4);
+ const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+ const raw=atob(base64);const bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return bytes;
+}
+let pushRegistration=null;
+async function registerPushWorker(){
+ if(!('serviceWorker' in navigator)||!('PushManager' in window))return null;
+ const appBase=new URL('.',location.href);
+ pushRegistration=await navigator.serviceWorker.register(new URL('sw.js',appBase),{scope:appBase.pathname});
+ await navigator.serviceWorker.ready;
+ return pushRegistration;
+}
+async function refreshPushStatus(){
+ const button=$('enablePushNotifications'),status=$('pushStatus');
+ if(!button||!status)return;
+ if(!user){button.disabled=true;status.textContent='Sign in to enable phone notifications.';return}
+ button.disabled=false;
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  button.disabled=true;status.textContent='This browser does not support web push notifications.';return;
+ }
+ try{
+  const registration=pushRegistration||await registerPushWorker();
+  const subscription=await registration.pushManager.getSubscription();
+  if(subscription&&Notification.permission==='granted'){
+   status.textContent='Notifications are enabled on this device.';
+   button.textContent='Refresh device registration';
+  }else{
+   status.textContent=Notification.permission==='denied'?'Notifications are blocked in browser settings.':'Enable alerts on this device.';
+   button.textContent='Enable phone notifications';
+  }
+ }catch(error){status.textContent='Could not prepare notifications: '+(error.message||error)}
+}
+async function enablePushNotifications(){
+ if(!user){toast('Sign in first');return}
+ const button=$('enablePushNotifications'),status=$('pushStatus');
+ button.disabled=true;status.textContent='Preparing secure device registration…';
+ try{
+  const registration=pushRegistration||await registerPushWorker();
+  let permission=Notification.permission;
+  if(permission==='default')permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error(permission==='denied'?'Permission denied. Allow notifications for AZi in browser settings.':'Notification permission was not granted.');
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToBytes(VAPID_PUBLIC_KEY)});
+  const json=subscription.toJSON(),keys=json.keys||{};
+  if(!keys.p256dh||!keys.auth)throw new Error('The browser did not return encryption keys for push notifications.');
+  const {error}=await db.from('azi_push_subscriptions').upsert({
+   user_id:user.id,endpoint:subscription.endpoint,p256dh:keys.p256dh,auth:keys.auth,user_agent:navigator.userAgent.slice(0,500),updated_at:new Date().toISOString()
+  },{onConflict:'endpoint'});
+  if(error)throw error;
+  status.textContent='This device is registered for AZi notifications.';
+  button.textContent='Refresh device registration';
+  toast('Phone notifications enabled on this device');
+ }catch(error){
+  status.textContent=error.message||'Could not enable notifications.';
+  toast(error.message||'Could not enable notifications');
+ }finally{button.disabled=false}
+}
+async function renderFriends(){
+ if(!user){$('friendsList').innerHTML='<div class="empty">برای دیدن دوستان وارد حساب شوید.</div>';return}
+ $('friendsList').innerHTML='<div class="empty">در حال بررسی ارتباط‌های دوطرفه…</div>';
+ const followed=[...followingIds];
+ if(!followed.length){$('friendsCount').textContent='0';$('friendsList').innerHTML='<div class="empty">دوستانی نمایش داده نمی‌شود. وقتی دو کاربر یکدیگر را دنبال کنند، اینجا ظاهر می‌شوند.</div>';return}
+ const {data,error}=await db.from('azi_app_follows').select('follower_id').eq('following_id',user.id).in('follower_id',followed);
+ if(error){$('friendsList').innerHTML='<div class="empty">بارگذاری دوستان ناموفق بود: '+esc(error.message)+'</div>';return}
+ const mutualIds=new Set((data||[]).map(x=>x.follower_id));
+ const list=contactProfiles.filter(p=>mutualIds.has(p.id));
+ $('friendsCount').textContent=String(list.length);
+ if(filter!=='friends')return;
+ $('friendsList').innerHTML=list.length?'<div style="display:grid;gap:9px">'+list.map(p=>'<div class="panel" style="padding:11px;display:flex;align-items:center;gap:10px"><div class="avatar small">'+esc((p.display_name||'A')[0].toUpperCase())+'</div><div style="flex:1"><b>'+esc(p.display_name||'AZi User')+'</b><div class="muted">دوستی دوطرفه در AZi</div></div><button class="subbtn" onclick="contactMessage(\''+p.id+'\')">پیام</button></div>').join('')+'</div>':'<div class="empty">هنوز دوستی دوطرفه ندارید. وقتی شما و کاربر دیگری یکدیگر را دنبال کنید، اینجا نمایش داده می‌شوید.</div>';
+}
+let videoItems=[];
+async function loadVideos(){
+ const host=$('videoFeed');if(!host)return;
+ host.innerHTML='<div class="empty">در حال بارگذاری ویدئوها…</div>';
+ let query=db.from('azi_user_videos').select('id,user_id,object_path,title,description,visibility,mime_type,created_at,views_count').eq('visibility','public').order('created_at',{ascending:false}).limit(60);
+ if(user)query=db.from('azi_user_videos').select('id,user_id,object_path,title,description,visibility,mime_type,created_at,views_count').or('visibility.eq.public,user_id.eq.'+user.id).order('created_at',{ascending:false}).limit(60);
+ const {data,error}=await query;
+ if(error){host.innerHTML='<div class="empty">ویدئوها بارگذاری نشدند: '+esc(error.message)+'</div>';return}
+ const rows=data||[];videoItems=[];
+ for(const v of rows){const {data:file,error:fileError}=await db.storage.from('aziwish-user-videos').createSignedUrl(v.object_path,3600);if(fileError)continue;videoItems.push({...v,video_url:file.signedUrl})}
+ $('videoCount').textContent=videoItems.length+' ویدئو';
+ if(!videoItems.length){host.innerHTML='<div class="empty">هنوز ویدئوی عمومی برای تماشا وجود ندارد.</div>';return}
+ const ids=videoItems.map(v=>v.id);
+ const [lr,cr]=await Promise.all([db.from('azi_video_likes').select('video_id,user_id').in('video_id',ids),db.from('azi_video_comments').select('id,video_id,user_id,body,audio_url,created_at').in('video_id',ids).order('created_at',{ascending:true})]);
+ if(lr.error||cr.error){host.innerHTML='<div class="empty">تعامل‌های ویدئو بارگذاری نشدند.</div>';return}
+ const likes=lr.data||[],comments=cr.data||[],profileIds=[...new Set([...videoItems.map(v=>v.user_id),...comments.map(x=>x.user_id)])];let people={};
+ if(!guestMode&&profileIds.length){const {data:ps}=await db.from('azi_app_profiles').select('id,display_name').in('id',profileIds);(ps||[]).forEach(p=>people[p.id]=p.display_name)}
+ host.innerHTML=videoItems.map(v=>{
+  const vl=likes.filter(x=>x.video_id===v.id),vc=comments.filter(x=>x.video_id===v.id),liked=!!user&&vl.some(x=>x.user_id===user.id);
+  return '<article class="post"><div class="posthead"><div class="meta"><b>'+esc(guestMode?'AZi Creator':(people[v.user_id]||'سازنده AZi'))+'</b><div class="muted">'+new Date(v.created_at).toLocaleDateString('fa-IR')+'</div></div></div><video controls playsinline preload="metadata" src="'+esc(v.video_url)+'" style="width:100%;max-height:70vh;background:#000;border-radius:14px;margin-top:12px"></video><h3>'+esc(v.title||'ویدئوی AZi')+'</h3><p class="posttext">'+esc(v.description||'')+'</p><div class="post-actions"><button class="action '+(liked?'liked':'')+'" data-video-like="'+v.id+'" onclick="toggleVideoLike(\''+v.id+'\')">♡ پسندیدن · '+vl.length+'</button><button class="action" onclick="toggleVideoComments(\''+v.id+'\')">▤ نظرها · '+vc.length+'</button></div><div id="videoComments'+v.id+'" class="commentbox" style="display:none">'+vc.map(x=>'<div class="comment"><b>'+esc(guestMode?'عضو AZi':(people[x.user_id]||'کاربر AZi'))+':</b> '+esc(x.body||'')+(x.audio_url?'<audio controls preload="none" src="'+esc(x.audio_url)+'"></audio>':'')+'</div>').join('')+'<div style="display:flex;gap:7px;margin-top:9px"><input id="videoCommentInput'+v.id+'" placeholder="نظر خود را بنویسید…" '+(!user?'disabled':'')+'><button class="voice-comment-btn" id="videoVoice'+v.id+'" onclick="recordVideoVoiceComment(\''+v.id+'\')" '+(!user?'disabled':'')+'>🎙</button><button class="primary" onclick="addVideoComment(\''+v.id+'\')" '+(!user?'disabled':'')+'>ارسال</button></div></div></article>'
+ }).join('');
+}
+const videoLikePending=new Set();
+window.toggleVideoLike=async id=>{
+ if(!user){toast('برای پسندیدن ویدئو وارد حساب شوید');return}
+ if(videoLikePending.has(id))return;videoLikePending.add(id);
+ const button=document.querySelector('[data-video-like="'+id+'"]');
+ const current=button?.classList.contains('liked')||false;
+ if(button){button.classList.toggle('liked',!current);const count=Number((button.textContent.match(/\\d+/)||['0'])[0]);button.textContent='♡ پسندیدن · '+Math.max(0,count+(current?-1:1))}
+ const result=current?await db.from('azi_video_likes').delete().eq('video_id',id).eq('user_id',user.id):await db.from('azi_video_likes').insert({video_id:id,user_id:user.id});
+ videoLikePending.delete(id);
+ if(result.error){if(button){button.classList.toggle('liked',current);const count=Number((button.textContent.match(/\\d+/)||['0'])[0]);button.textContent='♡ پسندیدن · '+Math.max(0,count+(current?1:-1))}toast(result.error.message)}
+};
+window.toggleVideoComments=id=>{const el=$('videoComments'+id);if(el)el.style.display=el.style.display==='block'?'none':'block'};
+window.addVideoComment=async id=>{
+ if(!user){toast('برای نظر دادن وارد حساب شوید');return}
+ const input=$('videoCommentInput'+id),body=input?.value.trim();if(!body)return;
+ const {error}=await db.from('azi_video_comments').insert({video_id:id,user_id:user.id,body});
+ if(error){toast(error.message);return}await loadVideos();const el=$('videoComments'+id);if(el)el.style.display='block';
+};
+window.recordVideoVoiceComment=async id=>{
+ if(!user){toast('برای نظر صوتی وارد حساب شوید');return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('ضبط صوت پشتیبانی نمی‌شود');return}
+ const button=$('videoVoice'+id);if(voiceRecorder?.state==='recording'){voiceRecorder.stop();return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true}),mime=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'].find(x=>MediaRecorder.isTypeSupported(x))||'';
+  const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];voiceRecorder=recorder;button.classList.add('recording');button.textContent='■';
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  recorder.onstop=async()=>{
+   button.classList.remove('recording');button.textContent='🎙';stream.getTracks().forEach(t=>t.stop());if(!chunks.length)return;
+   try{
+    const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});if(blob.size>8*1024*1024)throw new Error('صوت بیش از ۸ مگابایت است');
+    const ext=blob.type.includes('ogg')?'ogg':blob.type.includes('mp4')?'m4a':'webm',path=user.id+'/voice/'+crypto.randomUUID()+'.'+ext;
+    const {error:up}=await db.storage.from(BUCKET).upload(path,blob,{contentType:blob.type.split(';')[0]});if(up)throw up;
+    const audio_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    const {error}=await db.from('azi_video_comments').insert({video_id:id,user_id:user.id,body:'',audio_url,audio_mime_type:blob.type});if(error)throw error;
+    await loadVideos();const el=$('videoComments'+id);if(el)el.style.display='block';toast('نظر صوتی ویدئو ثبت شد');
+   }catch(e){toast(e.message||'ثبت نظر صوتی ناموفق بود')}
+  };
+  recorder.start();toast('ضبط صدا آغاز شد؛ برای پایان دوباره آیکون را بزنید');setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},60000);
+ }catch(e){toast('دسترسی میکروفون داده نشد: '+e.message)}
+};
+function render(){
+ const inVideos=filter==='videos';const inMessages=filter==='messages'&&!!user;const inContacts=filter==='contacts';const inFriends=filter==='friends';const inNotifications=filter==='notifications';const inShare=filter==='share';$('videosPanel').classList.toggle('hidden',!inVideos);if(inVideos&&!videoItems.length)loadVideos();$('messagesPanel').classList.toggle('hidden',!inMessages);$('contactsPanel').classList.toggle('hidden',!inContacts);$('friendsPanel').classList.toggle('hidden',!inFriends);$('notificationsPanel').classList.toggle('hidden',!inNotifications);$('sharePanel').classList.toggle('hidden',!inShare);$('composer').classList.toggle('hidden',inVideos||inMessages||inContacts||inFriends||inNotifications||inShare);$('feed').classList.toggle('hidden',inVideos||inMessages||inContacts||inFriends||inNotifications||inShare);if(inFriends)renderFriends();const showProfile=filter==='profile'&&!!user;$('profileSummary').classList.toggle('hidden',!showProfile);if(showProfile){$('profileTitle').textContent=profile?.display_name||nameOf();$('profileEmail').textContent=user.email||'';$('profileBio').textContent=profile?.bio||'هنوز معرفی کوتاهی نوشته نشده است.';const mine=posts.filter(p=>p.author_id===user.id);$('profileStats').textContent='تعداد پست‌ها: '+mine.length+' · عضو AZi از '+new Date(profile?.created_at||user.created_at).toLocaleDateString('fa-IR');$('profileAvatar').innerHTML=profile?.avatar_url?'<img src="'+esc(profile.avatar_url)+'" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc((nameOf()[0]||'A').toUpperCase())}
+ const q=$('search').value.trim().toLocaleLowerCase();
+ const list=posts.filter(p=>(filter==='all'||(filter==='following'&&followingIds.has(p.author_id))||(filter==='photos'&&p.image_url)||(filter==='saved'&&saved.has(p.id))||(filter==='profile'&&user&&p.author_id===user.id))&&(!q||(p.body+' '+p.author).toLocaleLowerCase().includes(q)));
+ $('feed').innerHTML=list.length?list.map(p=>{
+  const liked=!!user&&p.likes.includes(user.id),own=!!user&&p.author_id===user.id;
+  return '<article class="post" data-post-id="'+p.id+'"><div class="posthead"><div class="avatar small">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc((p.author[0]||'A').toUpperCase()))+'</div><div class="meta"><b>'+esc(guestMode?'AZi Creator':p.author)+'</b><div class="muted">'+new Date(p.created_at).toLocaleString('fa-IR')+'</div></div><button class="follow-btn" onclick="toggleFollow(\''+p.author_id+'\')" '+(!user||own?'disabled':'')+'>'+(followingIds.has(p.author_id)?'دنبال می‌کنید':'دنبال‌کردن')+'</button><button class="message-btn" onclick="openChat(\''+p.author_id+'\')" '+(!user||own?'disabled':'')+' title="پیام خصوصی">پیام</button><button class="post-menu" title="گزینه‌ها" onclick="deletePost(\''+p.id+'\')" '+(!own?'disabled style="opacity:.25"':'')+'>⋯</button><button class="action" onclick="savePost(\''+p.id+'\')" title="ذخیره">'+(saved.has(p.id)?'★':'☆')+'</button></div>'+(p.body?'<div class="posttext">'+esc(p.body)+'</div>':'')+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="تصویر پست" loading="lazy">':'')+'<div class="post-actions"><button class="action '+(liked?'liked':'')+'" data-like="'+p.id+'" onclick="toggleLike(\''+p.id+'\')">♡ پسندیدن · '+p.likes.length+'</button><button class="action" onclick="toggleComments(\''+p.id+'\')">▤ نظرها · '+p.comments.length+'</button><button class="action" onclick="sharePost(\''+p.id+'\')">↗ اشتراک</button><button class="action" onclick="openReport(\''+p.id+'\')" '+(!user?'disabled':'')+'>⚑ Report</button></div><div class="commentbox" id="c'+p.id+'"><div>'+p.comments.map(c=>'<div class="comment"><b>'+esc(guestMode?'عضو AZi':(c.author_id===user?.id?'شما':(c.author||'User')))+':</b> '+esc(c.body)+(c.audio_url?'<audio controls preload="none" src="'+esc(c.audio_url)+'"></audio>':'')+'</div>').join('')+'</div><div style="display:flex;gap:7px;margin-top:9px"><input id="input'+p.id+'" placeholder="نظر خود را بنویسید…" '+(!user?'disabled':'')+'><button class="voice-comment-btn" id="voice'+p.id+'" onclick="recordVoiceComment(\''+p.id+'\')" '+(!user?'disabled':'')+' title="نظر صوتی" aria-label="نظر صوتی">🎙</button><button class="primary" onclick="addComment(\''+p.id+'\')" '+(!user?'disabled':'')+'>ارسال</button></div></div></article>'
+ }).join(''):'<div class="panel empty">'+(filter==='profile'&&!user?'Sign in to view your posts.':(filter==='following'?'You are not following anyone yet, or they have not posted.':'There are no posts to display yet.'))+'</div>';
+}
+window.openChat=async id=>{if(!user){toast('Sign in to send a message');return}if(id===user.id)return;activeChatId=id;$('startAudioCall').disabled=false;$('startVideoCall').disabled=false;filter='messages';document.querySelectorAll('.nav[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='messages'));render();await loadMessages();$('messageInput').focus()};
+let contactProfiles=[];
+async function loadContacts(){
+ if(!user){$('contactsCount').textContent='Sign-in required';$('contactsList').innerHTML='<div class="empty">برای دیدن و تماس با کاربران، ابتدا وارد حساب شوید.</div>';return}
+ $('contactsList').innerHTML='<div class="empty">در حال دریافت کاربران…</div>';
+ const {data,error}=await db.from('azi_app_profiles').select('id,display_name,avatar_url,bio').neq('id',user.id).order('display_name',{ascending:true}).limit(100);
+ if(error){$('contactsList').innerHTML='<div class="empty">دریافت مخاطبین ناموفق شد: '+esc(error.message)+'</div>';return}
+ contactProfiles=data||[];$('contactsCount').textContent=contactProfiles.length+' کاربر';renderContacts();if(filter==='friends')renderFriends();
+}
+function renderContacts(){
+ const q=($('contactsSearch')?.value||'').trim().toLocaleLowerCase();
+ const list=contactProfiles.filter(p=>(p.display_name||'AZi User').toLocaleLowerCase().includes(q)||(p.bio||'').toLocaleLowerCase().includes(q));
+ $('contactsList').innerHTML=list.length?'<div style="display:grid;gap:9px">'+list.map(p=>'<div class="panel" style="padding:11px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="avatar small">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc((p.display_name||'A')[0].toUpperCase()))+'</div><div style="flex:1;min-width:100px"><b>'+esc(p.display_name||'AZi User')+'</b><div class="muted">'+esc(p.bio||'عضو AZi')+'</div></div><button class="subbtn" onclick="contactMessage(\''+p.id+'\')">پیام</button><button class="subbtn" title="تماس صوتی" onclick="contactCall(\''+p.id+'\',\'audio\')">☎</button><button class="subbtn" title="تماس تصویری" onclick="contactCall(\''+p.id+'\',\'video\')">▣</button></div>').join('')+'</div>':'<div class="empty">مخاطبی با این نام پیدا نشد.</div>';
+}
+window.contactMessage=id=>openChat(id);
+window.contactCall=(id,type)=>{if(!user){toast('Sign in to make a call');return}if(activeCall){toast('You already have an active call');return}activeChatId=id;startCall(type)};
+async function loadMessages(){if(!user)return;const {data,error}=await db.from('azi_app_messages').select('id,sender_id,recipient_id,body,media_path,media_mime,media_name,media_size,created_at,read_at').or('sender_id.eq.'+user.id+',recipient_id.eq.'+user.id).order('created_at',{ascending:true}).limit(300);if(error){$('messageThread').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}messageRows=data||[];const ids=[...new Set(messageRows.map(m=>m.sender_id===user.id?m.recipient_id:m.sender_id))];const {data:ps,error:pe}=ids.length?await db.from('azi_app_profiles').select('id,display_name').in('id',ids):{data:[],error:null};if(pe){toast(pe.message);return}const names={};(ps||[]).forEach(p=>names[p.id]=p.display_name||'AZi User');$('messagePeople').innerHTML=ids.map(id=>'<button class="subbtn" onclick="openChat(\''+id+'\')">'+esc(names[id]||'AZi User')+(id===activeChatId?' · فعال':'')+'</button>').join('')||'<span class="muted">هنوز گفتگویی ندارید.</span>';if(activeChatId){const person=names[activeChatId]||'AZi User';$('chatStatus').textContent='گفتگو با '+person;const thread=messageRows.filter(m=>(m.sender_id===user.id&&m.recipient_id===activeChatId)||(m.sender_id===activeChatId&&m.recipient_id===user.id));for(const m of thread){m.signed_url=null;if(m.media_path){const {data:su,error:se}=await db.storage.from(PRIVATE_BUCKET).createSignedUrl(m.media_path,900);if(!se)m.signed_url=su?.signedUrl||null;else console.warn('Private media URL:',se.message)}}$('messageThread').innerHTML=thread.length?thread.map(m=>{let media='';if(m.media_path&&m.signed_url){if((m.media_mime||'').startsWith('image/'))media='<a href="'+esc(m.signed_url)+'" target="_blank" rel="noopener"><img src="'+esc(m.signed_url)+'" alt="تصویر ارسالی" style="display:block;max-width:100%;max-height:240px;border-radius:10px;margin:5px 0"></a>';else if((m.media_mime||'').startsWith('audio/'))media='<audio controls preload="none" src="'+esc(m.signed_url)+'" style="display:block;max-width:100%;width:250px;margin:6px 0"></audio>';else media='<a href="'+esc(m.signed_url)+'" target="_blank" rel="noopener" download="'+esc(m.media_name||'file')+'">📎 '+esc(m.media_name||'فایل پیوست')+'</a>'}else if(m.media_path)media='<div class="muted">پیوست فعلاً قابل دریافت نیست.</div>';return '<div class="message-bubble '+(m.sender_id===user.id?'message-mine':'message-theirs')+'">'+(m.body?'<div>'+esc(m.body)+'</div>':'')+media+'<div class="muted">'+new Date(m.created_at).toLocaleString('fa-IR')+(m.sender_id===user.id?(m.read_at?' · دیده‌شده':' · ارسال‌شده'):'')+'</div></div>'}).join(''):'<div class="empty">هنوز پیامی ردوبدل نشده است. گفتگو را آغاز کنید.</div>';const unread=thread.filter(m=>m.sender_id===activeChatId&&m.recipient_id===user.id&&!m.read_at);if(unread.length){await db.from('azi_app_messages').update({read_at:new Date().toISOString()}).in('id',unread.map(m=>m.id));}}else{$('chatStatus').textContent='گفتگوی امن';$('messageThread').innerHTML='<div class="empty">برای شروع، از کنار پست یک کاربر گزینهٔ پیام را انتخاب کنید.</div>'}}
+async function sendPrivateMessage(){if(!user||!activeChatId)return;const body=$('messageInput').value.trim();if(!body){toast('متن بنویسید یا نظر صوتی ضبط کنید');return}const {error}=await db.from('azi_app_messages').insert({sender_id:user.id,recipient_id:activeChatId,body});if(error){toast(error.message);return}$('messageInput').value='';await loadMessages()}
+function safeFileName(name){return (name||'attachment').normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'attachment'}
+async function sendChatMedia(file){if(!user||!activeChatId||!file)return;if(!PRIVATE_TYPES.has((file.type||'').split(';')[0])){toast('This file type is not supported');return}if(file.size<1||file.size>PRIVATE_MAX){toast('File size must be under 20 MB');return}const mime=(file.type||'').split(';')[0];const extByMime={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','application/pdf':'pdf','text/plain':'txt','audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3'};const ext=extByMime[mime];if(!ext){toast('پسوند فایل پشتیبانی نمی‌شود');return}const path=user.id+'/'+activeChatId+'/'+crypto.randomUUID()+'.'+ext;const safeName=safeFileName(file.name||('voice-message.'+ext));$('sendMessage').disabled=true;$('attachMessage').disabled=true;$('recordVoice').disabled=true;try{const {error:upErr}=await db.storage.from(PRIVATE_BUCKET).upload(path,file,{contentType:mime,cacheControl:'0',upsert:false});if(upErr)throw upErr;const {error:msgErr}=await db.from('azi_app_messages').insert({sender_id:user.id,recipient_id:activeChatId,body:null,media_path:path,media_mime:mime,media_name:safeName,media_size:file.size});if(msgErr){await db.storage.from(PRIVATE_BUCKET).remove([path]);throw msgErr}await loadMessages();toast('فایل به شکل خصوصی ارسال شد')}catch(e){toast(e.message||'ارسال فایل ناموفق بود')}finally{$('sendMessage').disabled=false;$('attachMessage').disabled=false;$('recordVoice').disabled=false;$('messageFile').value=''}}
+$('attachMessage').onclick=()=>{if(!user||!activeChatId){toast('Open a conversation first');return}$('messageFile').click()};
+$('messageFile').onchange=async e=>{const file=e.target.files?.[0];if(file)await sendChatMedia(file)};
+$('recordVoice').onclick=async()=>{if(!user||!activeChatId){toast('Open a conversation first');return}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Audio recording is not supported in this browser');return}if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();$('recordVoice').textContent='🎙 ضبط صدا';$('recordVoice').disabled=true;return}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const candidates=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'];const chosen=candidates.find(t=>MediaRecorder.isTypeSupported(t));voiceChunks=[];voiceRecorder=new MediaRecorder(stream,chosen?{mimeType:chosen}:undefined);voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};voiceRecorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const type=(voiceRecorder?.mimeType||'audio/webm').split(';')[0];const blob=new Blob(voiceChunks,{type});if(blob.size)await sendChatMedia(new File([blob],'voice-message.'+({ 'audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a'}[type]||'webm'),{type}));voiceRecorder=null;voiceChunks=[];$('recordVoice').disabled=false};voiceRecorder.start();$('recordVoice').textContent='■ توقف و ارسال';toast('ضبط صدا آغاز شد؛ برای پایان، دکمه را دوباره بزنید')}catch(e){toast('دسترسی به میکروفون ممکن نشد: '+e.message)}};
+$('sendMessage').onclick=sendPrivateMessage;$('messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendPrivateMessage()}});
+
+async function getLiveKitClient(){return await import('https://esm.sh/livekit-client@2.26.2')}
+function normalizeLiveKitServerUrl(value){const raw=String(value||'').trim();if(!raw)throw new Error('LiveKit server URL is missing. Check LIVEKIT_URL in Supabase Secrets.');let candidate=/^https?:\/\//i.test(raw)?raw.replace(/^http:/i,'ws:').replace(/^https:/i,'wss:'):(/^(wss?|https?):\/\//i.test(raw)?raw:'wss://'+raw);let parsed;try{parsed=new URL(candidate)}catch{throw new Error('آدرس سرور LiveKit معتبر نیست؛ LIVEKIT_URL باید دامنهٔ سرور با پیشوند wss:// باشد.')}if(!['ws:','wss:'].includes(parsed.protocol)||!parsed.hostname)throw new Error('آدرس LiveKit باید با wss:// یا ws:// آغاز شود و نام میزبان معتبر داشته باشد.');return parsed.toString().replace(/\/$/,'')}
+function setCallOverlay(show){$('callOverlay').classList.toggle('hidden',!show)}
+function showIncomingCall(call){if(activeCall&&activeCall.id!==call.id)return;activeCall=call;$('callTitle').textContent=call.call_type==='video'?'Incoming video call':'Incoming audio call';$('callState').textContent='Someone is calling you';$('incomingCallActions').classList.remove('hidden');$('activeCallActions').classList.add('hidden');$('localCallVideo').style.display='none';$('remoteCallMedia').innerHTML='<span style="color:#fff">تماس ورودی از کاربر AZi</span>';setCallOverlay(true);startRingtone();watchCall(call.id)}
+async function watchCall(id){if(callChannel){db.removeChannel(callChannel);callChannel=null}callChannel=db.channel('azi-call-row-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'azi_app_calls',filter:'id=eq.'+id},payload=>{if(!activeCall||activeCall.id!==id)return;activeCall=payload.new;if(['rejected','cancelled','ended','missed'].includes(activeCall.status)){finishCall(false,activeCall.status==='rejected'?'Call was rejected':'Call ended');return}if(activeCall.status==='accepted'){stopRingtone();$('callState').textContent='طرف مقابل تماس را پذیرفت؛ در حال اتصال رسانه…';if(activeCall.caller_id===user?.id&&!activeRoom&&!callConnecting)joinLiveCall(activeCall)}}).subscribe()}
+async function joinLiveCall(call){if(callConnecting||!call)return;callConnecting=true;callReconnectAt=Date.now();let callStage='token';try{$('callState').textContent='Creating a secure connection…';const {data,error}=await db.functions.invoke('azi-app-call-token',{body:{callId:call.id}});if(error)throw error;if(!data?.token||!data?.serverUrl)throw new Error(data?.error||'توکن تماس دریافت نشد');callStage='sdk';const LK=await getLiveKitClient();callStage='websocket';const room=new LK.Room({adaptiveStream:false,dynacast:false});activeRoom=room;room.on(LK.RoomEvent.ConnectionStateChanged,(state)=>{$('callState').textContent='وضعیت اتصال LiveKit: '+state});room.on(LK.RoomEvent.Reconnecting,()=>{$('callState').textContent='شبکه ناپایدار است؛ در حال بازسازی اتصال WebRTC…'});room.on(LK.RoomEvent.SignalReconnecting,()=>{$('callState').textContent='ارتباط WebSocket قطع شد؛ تلاش مجدد برای اتصال امن…'});room.on(LK.RoomEvent.Reconnected,()=>{$('callState').textContent='اتصال WebRTC دوباره برقرار شد؛ رسانه در حال بازیابی است…'});room.on(LK.RoomEvent.ConnectionQualityChanged,(quality,participant)=>{if(participant?.identity===user?.id){const labels={excellent:'عالی',good:'خوب',poor:'ضعیف',lost:'قطع',unknown:'نامشخص'};$('callState').textContent='کیفیت شبکه شما: '+(labels[quality]||quality)}});room.on(LK.RoomEvent.ParticipantConnected,(participant)=>{$('callState').textContent='طرف مقابل به اتاق تماس وصل شد: '+(participant?.identity||'User')});room.on(LK.RoomEvent.ParticipantDisconnected,(participant)=>{$('callState').textContent='اتصال طرف مقابل قطع شد: '+(participant?.identity||'User')});room.on(LK.RoomEvent.TrackSubscribed,(track,publication,participant)=>{const el=track.attach();el.autoplay=true;if(track.kind==='video'){el.playsInline=true;el.muted=true;el.style.display='block';el.style.width='100%';el.style.maxHeight='320px';el.style.minHeight='180px';el.style.objectFit='contain';el.style.borderRadius='12px'}else{el.muted=false;el.volume=1;el.controls=true;el.setAttribute('playsinline','');el.style.display='block';el.style.width='min(100%,320px)';el.style.height='40px';el.style.opacity='1';el.style.position='relative';el.style.pointerEvents='auto'}$('remoteCallMedia').appendChild(el);el.play?.().catch(()=>{$('callState').textContent='برای شنیدن صدا، دکمهٔ پخش نوار صوتی یا «فعال‌سازی صدا و تصویر» را بزنید'});$('callState').textContent='رسانه دریافت شد: '+(track.kind==='video'?'تصویر':'صدای زنده')+' از '+(participant?.identity||'طرف مقابل')});room.on(LK.RoomEvent.TrackUnsubscribed,(track)=>{track.detach().forEach(el=>el.remove())});room.on(LK.RoomEvent.TrackSubscriptionFailed,(sid)=>{$('callState').textContent='اشتراک رسانه ناموفق شد: '+sid});room.on(LK.RoomEvent.AudioPlaybackStatusChanged,()=>{if(!room.canPlaybackAudio)$('callState').textContent='پخش صدا مسدود است؛ دکمه فعال‌سازی را بزنید'});room.on(LK.RoomEvent.VideoPlaybackStatusChanged,()=>{if(!room.canPlaybackVideo)$('callState').textContent='پخش تصویر مسدود است؛ دکمه فعال‌سازی را بزنید'});room.on(LK.RoomEvent.MediaDevicesError,(e)=>{$('callState').textContent='خطای میکروفون/کمره: '+(e?.message||'اجازه دستگاه را بررسی کنید')});room.on(LK.RoomEvent.LocalTrackPublished,(publication)=>{$('callState').textContent='ارسال '+(publication.kind==='video'?'تصویر':'صدا')+' فعال شد'});room.on(LK.RoomEvent.TrackPublished,(publication,participant)=>{$('callState').textContent='طرف مقابل رسانه فرستاد: '+publication.kind});room.on(LK.RoomEvent.Disconnected,()=>{if(activeRoom!==room)return;activeRoom=null;$('callState').textContent='رسانهٔ تماس قطع شد؛ تماس فعال می‌ماند و اتصال دوباره تلاش می‌شود…';$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.remove('hidden')}); $('callState').textContent='توکن دریافت شد؛ در حال اتصال به اتاق LiveKit…';let connectTimer;try{const liveKitServerUrl=normalizeLiveKitServerUrl(data.serverUrl);await Promise.race([room.connect(liveKitServerUrl,data.token,{autoSubscribe:true,maxRetries:2,websocketTimeout:30000,peerConnectionTimeout:30000,rtcConfig:{iceTransportPolicy:'all',iceCandidatePoolSize:4}}),new Promise((_,reject)=>{connectTimer=setTimeout(()=>reject(new Error('پس از ۴۵ ثانیه اتصال برقرار نشد؛ WebSocket یا مسیر TURN شبکه را بررسی کنید.')),45000)})])}finally{clearTimeout(connectTimer)}callStage='media-permissions';if(!room.canPlaybackAudio)await room.startAudio().catch(()=>{});const localTracks=await LK.createLocalTracks({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:call.call_type==='video'?{facingMode:'user',frameRate:24,resolution:{width:1280,height:720}}:false});callStage='publish-media';
+if(!localTracks.length)throw new Error('The browser did not create any media tracks.');
+const cameraTrack=localTracks.find(t=>t.kind==='video');
+const microphoneTrack=localTracks.find(t=>t.kind==='audio');
+if(!microphoneTrack)throw new Error('The browser could not create a microphone track.');
+if(call.call_type==='video'&&!cameraTrack)throw new Error('The browser could not create a camera video track.');
+for(const track of localTracks){await room.localParticipant.publishTrack(track);}
+callMicOn=true;callCameraOn=call.call_type==='video';
+if(cameraTrack){
+ const localVideo=$('localCallVideo');
+ localVideo.pause();localVideo.srcObject=null;
+ localVideo.style.display='block';localVideo.autoplay=true;localVideo.muted=true;localVideo.defaultMuted=true;localVideo.playsInline=true;localVideo.setAttribute('playsinline','');localVideo.style.width='100%';localVideo.style.height='auto';localVideo.style.maxHeight='320px';localVideo.style.minHeight='180px';localVideo.style.objectFit='cover';localVideo.style.borderRadius='12px';
+ cameraTrack.attach(localVideo);
+ await localVideo.play();
+ if(!localVideo.videoWidth||!localVideo.videoHeight)throw new Error('The camera track was created, but no video frames reached the page.');
+}
+$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.remove('hidden');$('toggleCallCamera').style.display=call.call_type==='video'?'inline-flex':'none';$('callState').textContent=call.call_type==='video'?'دوربین و میکروفون شما فعال و منتشر شد؛ در انتظار رسانهٔ طرف مقابل…':'میکروفون شما فعال و منتشر شد؛ در انتظار صدای طرف مقابل…';}catch(e){console.error('AZi LiveKit call error:',{stage:callStage,error:e});const msg=e?.message||String(e);if(activeRoom){const failedRoom=activeRoom;activeRoom=null;try{await failedRoom.disconnect()}catch(cleanupError){console.warn('AZi room cleanup failed:',cleanupError)}}const stageNames={token:'دریافت توکن',sdk:'بارگذاری کتابخانه تماس',websocket:'اتصال WebSocket و مسیر رسانه', 'media-permissions':'دسترسی میکروفون/کمره','publish-media':'ارسال رسانه'};$('callState').textContent='مرحله ناموفق: '+(stageNames[callStage]||callStage)+' — '+msg;toast('اتصال کامل نشد؛ جزئیات در صفحه تماس باقی ماند');$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.remove('hidden');$('toggleCallCamera').style.display=call.call_type==='video'?'inline-flex':'none'}finally{callConnecting=false}}
+async function startCall(type){if(!user||!activeChatId){toast('Open the conversation with the selected user first');return}if(activeCall){toast('You already have an active call');return}try{const {data:row,error}=await db.from('azi_app_calls').insert({caller_id:user.id,callee_id:activeChatId,call_type:type,status:'ringing'}).select('*').single();if(error)throw error;activeCall=row;$('callTitle').textContent=type==='video'?'تماس تصویری':'تماس صوتی';$('callState').textContent='در انتظار پاسخ کاربر…';$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.add('hidden');$('toggleCallCamera').style.display=type==='video'?'inline-flex':'none';$('localCallVideo').style.display='none';$('remoteCallMedia').innerHTML='<span style="color:#fff">در انتظار پاسخ طرف مقابل…</span>';setCallOverlay(true);startRingtone('outgoing');await watchCall(row.id)}catch(e){stopRingtone();toast(e.message||'شروع تماس ناموفق بود')}}
+async function finishCall(updateRemote=true,message='Call ended'){stopRingtone();const call=activeCall;activeCall=null;if(updateRemote&&call&&user){let latest=call;try{const {data}=await db.from('azi_app_calls').select('status,caller_id,callee_id').eq('id',call.id).maybeSingle();if(data)latest={...call,...data}}catch(e){}const next=latest.status==='ringing'?(latest.caller_id===user.id?'cancelled':'rejected'):'ended';await db.from('azi_app_calls').update({status:next,ended_at:new Date().toISOString()}).eq('id',call.id).in('status',['ringing','accepted'])}if(activeRoom){const room=activeRoom;activeRoom=null;try{await room.disconnect()}catch(e){}}if(callChannel){db.removeChannel(callChannel);callChannel=null}$('incomingCallActions').classList.add('hidden');$('activeCallActions').classList.add('hidden');$('localCallVideo').srcObject=null;$('localCallVideo').style.display='none';$('remoteCallMedia').innerHTML='';setCallOverlay(false);if(message)toast(message)}
+$('startAudioCall').onclick=()=>startCall('audio');$('startVideoCall').onclick=()=>startCall('video');$('acceptCall').onclick=async()=>{stopRingtone();if(!activeCall||!user)return;const {data,error}=await db.from('azi_app_calls').update({status:'accepted',accepted_at:new Date().toISOString()}).eq('id',activeCall.id).eq('callee_id',user.id).select('*').single();if(error){toast(error.message);return}activeCall=data;$('callState').textContent='در حال پیوستن به تماس…';await joinLiveCall(data)};$('rejectCall').onclick=()=>finishCall(true,'Call was rejected');$('endCall').onclick=()=>finishCall(true,'Call ended');
+$('enableCallAudio').onclick=async()=>{if(!activeRoom)return;try{await activeRoom.startAudio();await activeRoom.startVideo().catch(()=>{});const media=$('remoteCallMedia').querySelectorAll('audio,video');for(const el of media){if(el.tagName==='AUDIO'){el.muted=false;el.volume=1}await el.play().catch(()=>{})}$('callState').textContent='پخش رسانه فعال شد؛ اگر رسانه نمی‌آید، بررسی مجوز دستگاه لازم است'}catch(e){toast('فعال‌سازی رسانه ناموفق بود: '+(e.message||e))}};
+$('toggleCallMic').onclick=async()=>{if(!activeRoom)return;callMicOn=!callMicOn;await activeRoom.localParticipant.setMicrophoneEnabled(callMicOn);$('toggleCallMic').textContent=callMicOn?'Mute microphone':'Unmute microphone'};
+$('toggleCallCamera').onclick=async()=>{if(!activeRoom)return;callCameraOn=!callCameraOn;await activeRoom.localParticipant.setCameraEnabled(callCameraOn);$('toggleCallCamera').textContent=callCameraOn?'Turn camera off':'Turn camera on'};
+async function syncCallInboxAndState(){
+ if(!user||!db||callPollBusy)return;
+ callPollBusy=true;
+ try{
+  if(activeCall){
+   const {data,error}=await db.from('azi_app_calls').select('*').eq('id',activeCall.id).maybeSingle();
+   if(error)throw error;
+   if(!data){await finishCall(false,'This call is no longer available');return}
+   activeCall=data;
+   if(data.status==='ringing'&&Date.now()-new Date(data.created_at).getTime()>60000){
+    await db.from('azi_app_calls').update({status:'missed',ended_at:new Date().toISOString()}).eq('id',data.id).eq('status','ringing');
+    await finishCall(false,'Call was unanswered');return;
+   }
+   if(['rejected','cancelled','ended','missed'].includes(data.status)){
+    await finishCall(false,data.status==='rejected'?'Call was rejected':'Call ended');return;
+   }
+   if(data.status==='accepted'){
+    stopRingtone();
+    if(!activeRoom&&!callConnecting&&Date.now()-callReconnectAt>8000)await joinLiveCall(data);
+   }
+  }else{
+   const cutoff=new Date(Date.now()-60000).toISOString();
+   const {data,error}=await db.from('azi_app_calls').select('*').eq('callee_id',user.id).eq('status','ringing').gte('created_at',cutoff).order('created_at',{ascending:false}).limit(1).maybeSingle();
+   if(error)throw error;
+   if(data&&!activeCall)showIncomingCall(data);
+  }
+ }catch(e){console.warn('AZi call signaling sync:',e?.message||e)}
+ finally{callPollBusy=false}
+}
+function setupCallInbox(){
+ if(callInboxChannel){db.removeChannel(callInboxChannel);callInboxChannel=null}
+ if(callPollTimer){clearInterval(callPollTimer);callPollTimer=null}
+ if(!user)return;
+ callInboxChannel=db.channel('azi-call-inbox-'+user.id)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'azi_app_calls',filter:'callee_id=eq.'+user.id},payload=>{if(payload.new?.status==='ringing'&&!activeCall)showIncomingCall(payload.new)})
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'azi_app_calls',filter:'callee_id=eq.'+user.id},payload=>{if(activeCall?.id===payload.new?.id&&['rejected','cancelled','ended','missed'].includes(payload.new.status))finishCall(false,payload.new.status==='rejected'?'Call was rejected':'Call ended')})
+  .subscribe();
+ syncCallInboxAndState();
+ callPollTimer=setInterval(syncCallInboxAndState,2500);
+}
+function setupMessageRealtime(){
+ if(messageChannel){db.removeChannel(messageChannel);messageChannel=null}
+ if(!user){
+  if(notificationChannel){db.removeChannel(notificationChannel);notificationChannel=null}
+  if(callInboxChannel){db.removeChannel(callInboxChannel);callInboxChannel=null}
+  if(callPollTimer){clearInterval(callPollTimer);callPollTimer=null}
+  return;
+ }
+ setupCallInbox();
+ setupNotificationRealtime();
+ messageChannel=db.channel('azi-private-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'azi_app_messages'},()=>{if(user&&filter==='messages')loadMessages()}).subscribe()
+}
+window.toggleFollow=async id=>{if(!user){toast('Sign in to follow users');return}if(id===user.id)return;const already=followingIds.has(id);const result=already?await db.from('azi_app_follows').delete().eq('follower_id',user.id).eq('following_id',id):await db.from('azi_app_follows').insert({follower_id:user.id,following_id:id});if(result.error){toast(result.error.message);return}await loadFeed();toast(already?'دنبال‌کردن لغو شد':'کاربر دنبال شد')};
+const likePending=new Set();
+window.toggleLike=async id=>{
+ if(!user){toast('برای پسندیدن وارد حساب شوید');return}
+ const p=posts.find(x=>x.id===id);if(!p||likePending.has(id))return;
+ likePending.add(id);const had=p.likes.includes(user.id);
+ if(had)p.likes=p.likes.filter(x=>x!==user.id);else p.likes.push(user.id);
+ const button=document.querySelector('[data-like="'+id+'"]');
+ if(button){button.classList.toggle('liked',!had);button.textContent='♡ پسندیدن · '+p.likes.length}
+ const result=had?await db.from('azi_app_post_likes').delete().eq('post_id',id).eq('user_id',user.id):await db.from('azi_app_post_likes').insert({post_id:id,user_id:user.id});
+ likePending.delete(id);
+ if(result.error){if(had)p.likes.push(user.id);else p.likes=p.likes.filter(x=>x!==user.id);render();toast(result.error.message)}
+};
+window.recordVoiceComment=async id=>{
+ if(!user){toast('برای نظر صوتی وارد حساب شوید');return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('ضبط صدا در این مرورگر پشتیبانی نمی‌شود');return}
+ const button=$('voice'+id);
+ if(voiceRecorder?.state==='recording'){voiceRecorder.stop();return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mime=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4'].find(x=>MediaRecorder.isTypeSupported(x))||'';
+  const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];voiceRecorder=recorder;
+  button.classList.add('recording');button.textContent='■';
+  recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  recorder.onstop=async()=>{
+   button.classList.remove('recording');button.textContent='🎙';stream.getTracks().forEach(t=>t.stop());
+   if(!chunks.length)return;
+   try{
+    const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+    if(blob.size>8*1024*1024)throw new Error('صدای ضبط‌شده بیش از ۸ مگابایت است');
+    const ext=blob.type.includes('ogg')?'ogg':blob.type.includes('mp4')?'m4a':'webm';
+    const path=user.id+'/voice/'+crypto.randomUUID()+'.'+ext;
+    const {error:uploadError}=await db.storage.from(BUCKET).upload(path,blob,{contentType:blob.type.split(';')[0],upsert:false});if(uploadError)throw uploadError;
+    const audio_url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    const {error}=await db.from('azi_app_comments').insert({post_id:id,author_id:user.id,body:'',audio_url,audio_mime_type:blob.type});if(error)throw error;
+    await loadFeed();const box=$('c'+id);if(box)box.style.display='block';toast('نظر صوتی ثبت شد');
+   }catch(e){toast(e.message||'ثبت نظر صوتی ناموفق بود')}
+  };
+  recorder.start();toast('در حال ضبط؛ برای پایان دوباره روی آیکون بزنید');
+  setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},60000);
+ }catch(e){toast('دسترسی میکروفون داده نشد: '+(e.message||e))}
+};
+window.addComment=async id=>{
+ if(!user){toast('Sign in to comment');return}const input=$('input'+id),body=input?.value.trim();if(!body)return;
+ const article=input?.closest('.post'),anchorTop=article?.getBoundingClientRect().top??null,previousY=window.scrollY;
+ const {error}=await db.from('azi_app_comments').insert({post_id:id,author_id:user.id,body});if(error){toast(error.message);return}
+ await loadFeed();const box=$('c'+id);if(box)box.style.display='block';
+ requestAnimationFrame(()=>{const nextArticle=$('c'+id)?.closest('.post');if(nextArticle&&anchorTop!==null)window.scrollTo(0,Math.max(0,window.scrollY+nextArticle.getBoundingClientRect().top-anchorTop));else window.scrollTo(0,previousY)});
+};
+window.toggleComments=id=>{const el=$('c'+id);if(el)el.style.display=el.style.display==='block'?'none':'block'};
+window.savePost=id=>{saved.has(id)?saved.delete(id):saved.add(id);localStorage.setItem('azi_saved',JSON.stringify([...saved]));render();toast(saved.has(id)?'Post saved':'Removed from saved posts')};
+window.deletePost=async id=>{const p=posts.find(x=>x.id===id);if(!p||p.author_id!==user?.id)return;if(!confirm('Delete this post and its comments?'))return;const {error}=await db.from('azi_app_posts').delete().eq('id',id).eq('author_id',user.id);if(error){toast(error.message);return}await loadFeed();toast('پست حذف شد')};
+window.sharePost=async id=>{const p=posts.find(x=>x.id===id);if(!p)return;const text='AZi — '+p.body;try{if(navigator.share)await navigator.share({title:'AZi',text,url:location.href});else{await navigator.clipboard.writeText(text+' '+location.href);toast('متن و پیوند کاپی شد')}}catch(e){}};
+let reportTargetId=null;
+window.openReport=id=>{if(!user){toast('Sign in to report content');return}reportTargetId=id;$('reportReason').value='spam';$('reportDetails').value='';$('reportDialog').classList.add('open')};
+function closeReport(){$('reportDialog').classList.remove('open');reportTargetId=null}
+$('cancelReport').onclick=closeReport;
+$('reportDialog').addEventListener('click',e=>{if(e.target===$('reportDialog'))closeReport()});
+$('submitReport').onclick=async()=>{if(!user||!reportTargetId){toast('Sign in to report content');return}const btn=$('submitReport');btn.disabled=true;btn.textContent='Submitting…';try{const {data,error}=await db.rpc('azi_submit_content_report',{p_target_type:'post',p_target_id:reportTargetId,p_reason:$('reportReason').value,p_details:$('reportDetails').value.trim()||null});if(error)throw error;closeReport();toast('Report submitted privately. Thank you.')}catch(e){toast(e.message||'Could not submit report')}finally{btn.disabled=false;btn.textContent='Submit report'}};
+$('messengerQuickLink').onclick=()=>{window.location.assign('./messenger/');};
+$('search').addEventListener('input',render);$('menuToggle').onclick=()=>document.querySelector('.left').classList.toggle('menu-open');$('markNotificationsRead').onclick=markNotificationsRead;$('enablePushNotifications').onclick=enablePushNotifications;
+document.querySelectorAll('.nav[data-filter]').forEach(n=>n.onclick=(event)=>{event?.preventDefault?.();filter=n.dataset.filter;document.querySelectorAll('.nav[data-filter]').forEach(x=>x.classList.toggle('active',x===n));if(filter==='messages'){activeChatId=null;$('startAudioCall').disabled=true;$('startVideoCall').disabled=true;loadMessages()}if(filter==='contacts'||filter==='friends')loadContacts();if(filter==='notifications')loadNotifications();if(filter==='share'){ $('shareAziButton').onclick=shareAzi; $('copyAziButton').onclick=copyAzi; }render();document.querySelector('.left').classList.remove('menu-open')});$('contactsQuickButton').onclick=()=>{filter='contacts';document.querySelectorAll('.nav[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter==='contacts'));loadContacts();render()};$('contactsSearch').addEventListener('input',renderContacts);
+function shareAzi(){const url='https://azizullahezati27-bot.github.io/Azi/';if(navigator.share){navigator.share({title:'AZi',text:'Discover AZi',url}).catch(()=>{})}else copyAzi()}
+function copyAzi(){const url='https://azizullahezati27-bot.github.io/Azi/';if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>toast('AZi link copied')).catch(()=>toast(url))}else toast(url)}
+function applyAccent(accent,accent2){document.body.style.setProperty('--accent',accent);document.body.style.setProperty('--accent2',accent2);document.body.style.setProperty('--picker-accent',accent);document.querySelectorAll('.theme-swatch').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===accent)));}
+$('themePickerToggle').onclick=()=>{const options=$('themePickerOptions');options.hidden=!options.hidden};
+document.querySelectorAll('.theme-swatch').forEach(button=>button.onclick=()=>{applyAccent(button.dataset.accent,button.dataset.accent2);localStorage.setItem('azi_accent',button.dataset.accent);localStorage.setItem('azi_accent2',button.dataset.accent2);$('themePickerOptions').hidden=true});
+const savedAccent=localStorage.getItem('azi_accent'),savedAccent2=localStorage.getItem('azi_accent2');if(savedAccent&&savedAccent2)applyAccent(savedAccent,savedAccent2);
+$('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('azi_dark',document.body.classList.contains('dark'))};if(localStorage.getItem('azi_dark')==='true')document.body.classList.add('dark');
+
+async function start(){
+ registerPushWorker().then(()=>refreshPushStatus()).catch(error=>console.warn('AZi service worker:',error));
+ if(!db){$('feed').innerHTML='<div class="panel empty">اتصال سرویس آنلاین بارگذاری نشد. لطفاً اتصال اینترنت و دسترسی CDN را بررسی کنید.</div>';return}
+ const {data:{session}}=await db.auth.getSession();user=session?.user||null;
+ if(user){try{const {data}=await db.from('azi_app_profiles').select('*').eq('id',user.id).maybeSingle();profile=data||null;if(!profile)await ensureProfile()}catch(e){toast('Could not load profile: '+e.message)}}
+ updateAccount();await loadFeed();setupMessageRealtime();await refreshPushStatus();if(!user)showEntryGate();
+ db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;profile=null;setTimeout(async()=>{if(user){try{const {data}=await db.from('azi_app_profiles').select('*').eq('id',user.id).maybeSingle();profile=data||null;if(!profile)await ensureProfile()}catch(e){toast(e.message)}}updateAccount();await loadFeed();setupMessageRealtime();await loadNotifications();await refreshPushStatus();if(!user)showEntryGate()},0)});
+}
+start();
+})();
+</script>
+<!-- AZi Pages redeploy trigger -->
+</body></html>
